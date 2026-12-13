@@ -15,6 +15,9 @@
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
 .page { max-width: 560px; margin: 0 auto; padding: 24px; }
 .popup .page { width: 360px; padding: 14px; }
+.popup .direction { margin:0 0 10px; }
+.popup .direction select { text-overflow:ellipsis; }
+.popup #go { width:100%; }
 h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 20px; font-weight: 600; }
 h2 { margin: 28px 0 8px; font-size: 16px; font-weight: 600; }
 form { display: flex; flex-direction: column; gap: 6px; }

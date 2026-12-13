@@ -9,9 +9,13 @@
 </head>
 <body class="popup">
   <main class="page">
+    <div class="row direction">
+      <select id="source" aria-label="Translate from"></select>
+      <span aria-hidden="true">→</span>
+      <select id="target" aria-label="Translate into"></select>
+    </div>
     <textarea id="text" rows="4" placeholder="Type or paste text" aria-label="Text to translate"></textarea>
     <div class="row">
-      <select id="target" aria-label="Translate into"></select>
       <button id="go" type="button">Translate</button>
     </div>
     <p id="out" class="out" aria-live="polite"></p>

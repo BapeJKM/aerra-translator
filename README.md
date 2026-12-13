@@ -42,22 +42,26 @@ In extension version 1.1.0 or later, open **Options → Form of address** to cho
 
 Open **Glossary** in the [web app](https://translate.aerra.io/#glossary) or the Chrome toolbar popup. On a phone, tap the book icon. Select text in the input first to fill in the source term.
 
-1. Choose the output language, for example **German**.
-2. Enter **workspace** as the source term and **Arbeitsbereich** as the preferred translation. Click **Add**.
-3. Search either column to find a term. Use the pencil to edit it or the trash icon to delete it.
+1. Choose **From** and **To**. Try **English (US) → Russian**.
+2. Enter **gift** and **подарок**, then click **Add**. Switch to **German → Russian** and add **Gift** and **яд**. Each pair has its own entries. The swap button opens the reverse direction without creating a reverse entry.
+3. Search either column to find a term. Click the pencil to edit it. Change From or To during editing to move the entry, then click **Save**.
 
-**No account required.** With Aerra Translator for Chrome 1.2.0 or later, the two lists merge automatically when you open translate.aerra.io in the same regular Chrome profile. If the site is closed, changes appear next time you open it. This does not sync across devices or profiles. Without the extension, terms stay in the current browser.
+**Auto-detect** is a translator setting. The model uses the sentence to identify the language and choose among matching entries in the same request. For example, “This gift is for you” and “Dieses Gift ist gefährlich” use different entries. For a single ambiguous word, choose the source manually. In Chrome, set it in the popup or Options. This also applies to selected text and drafts.
 
-Identical entries merge. If older lists disagree, both translations appear so you can remove the unwanted one. For simultaneous edits to the same entry, the latest edit wins and deletion takes precedence. You can add up to 100 entries per language, with 100 characters on each side. Matching ignores case. Only matching pairs go with translation requests. The model may adjust the wording.
+**Any language** is a glossary fallback. Entries from older versions appear here. A specific direction takes priority. For a manual translation, the client filters out other source languages. Auto-detect sends matching candidates for the selected target with source labels, so the model can choose the right one.
 
-[![Shared glossary in the web app](store/screenshot-5-synced-glossary.png)](store/screenshot-5-synced-glossary.png)
+**No account required.** With Aerra Translator for Chrome 1.3.0 or later, the two lists merge automatically when you open translate.aerra.io in the same regular Chrome profile. If the site is closed, changes appear next time you open it. This does not sync across devices or profiles. Without the extension, terms stay in the current browser.
+
+Identical entries merge. If older lists disagree, both translations appear so you can remove the unwanted one. For simultaneous edits to the same entry, the latest edit wins and deletion takes precedence. You can add up to 100 entries per direction, with 100 characters on each side. Matching ignores case. Only matching pairs go with translation requests. The model may adjust the wording.
+
+[![Shared glossary in the web app](store/screenshot-5-language-pairs.png)](store/screenshot-5-language-pairs.png)
 
 ## Chrome extension
 
 | Installation | Steps |
 | :--- | :--- |
 | [**Chrome Web Store**](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) | Choose **Add to Chrome** and confirm. If the listing isn't available yet, use the ZIP below. |
-| [**Download ZIP · 1.2.0**](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.2.0/aerra-translator-1.2.0.zip) | Extract the ZIP to a folder you'll keep. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. |
+| [**Download ZIP · 1.3.0**](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.3.0/aerra-translator-1.3.0.zip) | Extract the ZIP to a folder you'll keep. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. |
 
 Open **Options**, paste your OpenRouter key, choose a target language and click **Save**. If you cloned this repository, you can load the [extension/](extension/) folder directly.
 
@@ -70,9 +74,9 @@ Open **Options**, paste your OpenRouter key, choose a target language and click 
 | Translate part of a draft | Select the part you want to change and press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>. With no selection, this replaces the whole field. |
 | Undo a replacement | Press <kbd>Ctrl</kbd> + <kbd>Z</kbd> in editors that support undo. |
 
-| [Word lookup](store/screenshot-2-dictionary.png) | [Extension options](store/screenshot-3-options.png) |
+| [Word lookup](store/screenshot-2-dictionary.png) | [Extension options](store/screenshot-4-language-options.png) |
 | :---: | :---: |
-| ![Dictionary panel](store/screenshot-2-dictionary.png) | ![Language, style and model settings](store/screenshot-3-options.png) |
+| ![Dictionary panel](store/screenshot-2-dictionary.png) | ![Language, style and model settings](store/screenshot-4-language-options.png) |
 
 Right-click selected text and choose **Translate with Aerra**, or open the toolbar popup to translate text you type or paste. In the panel, copy the result or play, pause and resume the audio.
 
@@ -113,7 +117,26 @@ curl https://translate.aerra.io/api/v1/translate \
   -d '{"text":"Can you call me tomorrow?","target":"German","style":"chat","formality":"formal"}'
 ```
 
-Send matching pairs as `"glossary":[["workspace","Arbeitsbereich"]]` in the translation request. Use `"formality":"informal"` for the familiar form or omit `formality` for Auto. The `raw` style ignores this field.
+### Translate with a glossary
+
+Send the entries you need in each request. The API cannot read the glossary in your browser. Use names from /config. For Auto, include the source language as the third field. The model picks the matching entry from the sentence. Omit the third field for a fallback. With an explicit source, the server filters out other directions before calling the model. Send up to 100 matches per request.
+
+~~~bash
+curl https://translate.aerra.io/api/v1/translate \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Dieses Gift ist gefährlich.",
+    "source": "auto",
+    "target": "Russian",
+    "glossary": [
+      ["Gift", "сувенир", "English (US)"],
+      ["Gift", "токсин", "German"]
+    ]
+  }'
+~~~
+
+Use `"formality":"informal"` for the familiar form or omit `formality` for Auto. The `raw` style ignores this field.
 
 The [API reference](https://translate.aerra.io/docs) covers streaming, dictionary lookups, English pronunciation and audio.
 

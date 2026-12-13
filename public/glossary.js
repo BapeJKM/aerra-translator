@@ -43,8 +43,19 @@ export function matchingTerms(text, pairs = []) {
   }).sort(([a], [b]) => b.length - a.length);
 }
 
-export function withTerms(payload, glossary) {
+export function withTerms(payload, glossary, limit = 100) {
   // Imported lists can exceed the API limit. Keep the longest matches first.
-  const pairs = matchingTerms(payload.text, glossary?.[payload.target]).slice(0, 100);
+  const matches = matchingTerms(payload.text, glossary?.[payload.target]);
+  const source = payload.source ?? "auto";
+  let pairs;
+  if (source === "auto") {
+    // Preserve the source labels until the model identifies the language in context.
+    pairs = matches.slice(0, limit);
+  } else {
+    const key = term => term.normalize().toLowerCase();
+    const exact = new Set(matches.filter(p => p[2] === source).map(p => key(p[0])));
+    pairs = matches.filter(([term, , from]) => from ? from === source : !exact.has(key(term)))
+      .slice(0, limit).map(([term, preferred]) => [term, preferred]);
+  }
   return pairs.length ? { ...payload, glossary: pairs } : payload;
 }

@@ -95,6 +95,7 @@ function bindTerms() {
   const button = $("open-glossary");
   const refresh = termManager({
     button, languages: () => config.languages, target: () => settings.target,
+    from: () => settings.autoSource ? (lastPayload?.text === el.input.value.trimEnd() ? detectedSource() : null) : settings.source,
     selection: () => el.input.value.slice(el.input.selectionStart, el.input.selectionEnd),
     save: change => terms.updateSite(rows => terms.change(rows, change)),
   });
@@ -106,11 +107,11 @@ function bindTerms() {
       refresh(rows);
       if (el.input.value.trim() && ownKey.hasKey() && liveOn() && previous !== JSON.stringify(buildPayload(el.input.value))) translateNow();
     } catch {
-      document.documentElement.dataset.glossarySync = "error";
+      document.documentElement.dataset.glossarySyncV3 = "error";
     }
   };
   window.addEventListener("aerra-terms-changed", update);
-  window.addEventListener("storage", event => { if (!event.key || event.key === terms.key) update(); });
+  window.addEventListener("storage", event => { if (!event.key || event.key === terms.key || event.key === terms.previous) update(); });
   update();
   button.disabled = false;
   if (location.hash === "#glossary") button.click();
@@ -871,7 +872,8 @@ function buildPayload(text) {
   const style = currentStyle();
   if (style !== "normal") payload.style = style;
   // Form of address (ты/вы) rides on Normal and Chat; Auto and Raw add nothing.
-  return withTerms(withFormality(payload, style, settings.formality), glossary);
+  // Keep document matches for all chunks. Each outgoing request applies its own limit.
+  return withTerms(withFormality(payload, style, settings.formality), glossary, Infinity);
 }
 
 function alternativesPayload() {

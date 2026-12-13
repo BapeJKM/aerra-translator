@@ -63,7 +63,7 @@ Content-Type: application/json</code></pre>
       <tr><td><code>model</code></td><td>no</td><td>A model id from /config. Default: Terra.</td></tr>
       <tr><td><code>effort</code></td><td>no</td><td>One of the model's efforts. Default: its recommended one.</td></tr>
       <tr><td><code>style</code></td><td>no</td><td><code>"normal"</code> (default), <code>"chat"</code> or <code>"raw"</code>.</td></tr>
-      <tr><td><code>glossary</code></td><td>no</td><td>Send matching [term, preferred translation] pairs for this target, e.g. <code>[["workspace","Arbeitsbereich"]]</code>. Up to 100 pairs, 100 characters per side. These are preferences for the model.</td></tr>
+      <tr><td><code>glossary</code></td><td>no</td><td>Use [term, translation, source language] for a direction or [term, translation] for a fallback. With a Russian target, try <code>[["Gift","яд","German"],["gift","подарок","English (US)"]]</code>. Up to 100 entries per request, 100 characters per term or translation.</td></tr>
       <tr><td><code>formality</code></td><td>no</td><td><code>"informal"</code> or <code>"formal"</code>. Omit for Auto. Raw is always informal.</td></tr>
       <tr><td><code>stream</code></td><td>no</td><td><code>true</code> streams NDJSON events as the site does.</td></tr>
     </table>
@@ -73,6 +73,23 @@ Content-Type: application/json</code></pre>
   -d '{"text": "Let me know", "target": "German", "style": "chat"}'</code></pre>
     <pre><code>{ "translation": "Sag mir Bescheid", "detected": "English", "model": "Terra" }</code></pre>
     <p><code>detected</code> appears when the source was detected. <code>model</code> names the model that answered: when the chosen one fails before any text, a backup model answers. With <code>"stream": true</code> the answer is <code>application/x-ndjson</code>, one event per line: <code>{"model"}</code>, <code>{"detected"}</code>, <code>{"t": "text"}</code> pieces, then <code>{"done": true}</code> or <code>{"error"}</code>.</p>
+
+    <h3 id="glossary-api">Translate with a glossary</h3>
+    <p>Send the entries you need in each request. The API cannot read the glossary in your browser. Use names from /config. For Auto, include the source language as the third field. The model picks the matching entry from the sentence. Omit the third field for a fallback. With an explicit source, the server filters out other directions before calling the model.</p>
+    <pre><code>curl https://translate.aerra.io/api/v1/translate \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Dieses Gift ist gefährlich.",
+    "source": "auto",
+    "target": "Russian",
+    "glossary": [
+      ["Gift", "сувенир", "English (US)"],
+      ["Gift", "токсин", "German"]
+    ]
+  }'</code></pre>
+    <pre><code>{"translation":"Этот токсин опасен.","detected":"German","model":"Terra"}</code></pre>
+    <p>Try replacing the text with <code>This gift is for you.</code> to use the English entry instead. An isolated word can be ambiguous. Set <code>source</code> explicitly if you know the language.</p>
 
     <h2 id="dictionary">POST /dictionary</h2>
     <p>One word or a phrase of up to 4 words on one line.</p>
@@ -108,9 +125,10 @@ Content-Type: application/json</code></pre>
 
     <h2 id="glossary">Personal glossary</h2>
     <p>Click <a href="/#glossary">Glossary</a> on the site or in the Chrome toolbar popup. On phones, tap the book icon. Select text in the input first to use it as the source term.</p>
-    <p>Choose the target language, enter the source term and the wording you prefer, then click <b>Add</b>. For example, choose German and enter <b>workspace</b> and <b>Arbeitsbereich</b>. Search either column, edit with the pencil or confirm removal with the trash icon.</p>
-    <p>Chrome extension 1.2.0 and later sync the two lists locally when you open this site in the same regular browser profile. No sign-in is required. Other devices and browsers keep their own lists. Identical pairs merge. If you see two translations for one term, remove the one you do not want.</p>
-    <p>Only matching pairs travel with translation requests. Matching ignores case. The model may adapt the wording.</p>
+    <p>Choose <b>From</b> and <b>To</b>, fill in both terms and click <b>Add</b>. For example, use English (US) → Russian for <b>gift → подарок</b> and German → Russian for <b>Gift → яд</b>. The reverse direction has its own list. Click the pencil to edit or move an entry to another direction.</p>
+    <p><b>Auto-detect</b> in the translator uses the sentence to identify the source and choose matching terms in one model request. The model can mistake isolated words. Pick the language manually on the site or in the Chrome popup or Options if the context is unclear.</p>
+    <p><b>Any language</b> in the glossary holds fallback terms, including entries saved before 1.3.0. An exact language pair takes priority. Matching ignores case. Each pair can have 100 entries. The model may adapt the wording.</p>
+    <p>Chrome extension 1.3.0 and later sync directions locally when you open this site in the same regular Chrome profile. Other devices keep their own lists. Identical pairs merge. If two translations appear in one direction, remove the one you do not want.</p>
     <h2 id="extension">Browser extension</h2>
     <p>Aerra Translator for Chrome works on every site with your own OpenRouter key:</p>
     <ul>

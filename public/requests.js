@@ -7,7 +7,7 @@ export async function postTranslate(fetchFn, payload, signal, onEvent, keepGoing
   const res = await fetchFn("/api/translate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(payload.glossary?.length > 100 ? { ...payload, glossary: payload.glossary.slice(0, 100) } : payload),
     signal,
   });
   if (!res.ok) {

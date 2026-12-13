@@ -10,7 +10,7 @@ const paths = {
 };
 const icon = name => '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[name] + '"/></svg>';
 
-export function termManager({button, languages, target, save, selection, extension = false}) {
+export function termManager({button, languages, target, from, save, selection, extension = false}) {
   const {fold} = globalThis.aerraTerms;
   const dialog = document.createElement("dialog");
   dialog.className = "terms";
@@ -19,9 +19,12 @@ export function termManager({button, languages, target, save, selection, extensi
     <header><h2 id="terms-title">${icon("book")}Glossary</h2>
       <button type="button" aria-label="Close glossary" class="tm-close">${icon("close")}</button></header>
     <div class="tm-tools">
-      <select aria-label="Glossary target language"></select>
+      <label>From<select class="tm-from" aria-label="Glossary source language"></select></label>
+      <button type="button" class="tm-swap" title="Swap languages" aria-label="Swap glossary languages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
+      <label>To<select class="tm-to" aria-label="Glossary target language"></select></label>
       <div class="tm-search">${icon("search")}<input type="search" placeholder="Search terms" aria-label="Search terms"></div>
     </div>
+    <p class="tm-hint"></p>
     <form>
       <label>Source term<input name="term" required maxlength="100" placeholder="e.g. workspace" autocomplete="off"></label>
       <label>Preferred translation<input name="preferred" required maxlength="100" placeholder="Translation" autocomplete="off"></label>
@@ -36,7 +39,7 @@ export function termManager({button, languages, target, save, selection, extensi
     <footer></footer>`;
   document.body.append(dialog);
   const q = s => dialog.querySelector(s);
-  const language = q("select"), form = q("form"), source = q("[name=term]"), preferred = q("[name=preferred]");
+  const origin = q(".tm-from"), language = q(".tm-to"), swap = q(".tm-swap"), form = q("form"), source = q("[name=term]"), preferred = q("[name=preferred]");
   const search = q("[type=search]"), cancel = q(".tm-cancel"), submit = q(".tm-save"), list = q(".tm-list");
   let rows = [], editing = null, deleting = null, busy = false;
   function error(message = "") {
@@ -44,7 +47,7 @@ export function termManager({button, languages, target, save, selection, extensi
     q("[role=alert]").hidden = !message;
   }
   function status() {
-    const state = document.documentElement.dataset.glossarySync;
+    const state = document.documentElement.dataset.glossarySyncV3;
     q("footer").textContent = extension
       ? "Syncs when you open translate.aerra.io in this Chrome profile."
       : state === "connected" ? "Connected to the Chrome extension in this profile."
@@ -73,13 +76,23 @@ export function termManager({button, languages, target, save, selection, extensi
   }
   function render() {
     status();
-    const items = rows.filter(r => r.language === language.value);
+    const items = rows.filter(r => r.language === language.value && (r.source ?? "*") === origin.value);
+    const wildcard = origin.value === "*";
+    swap.disabled = wildcard || origin.value === language.value;
+    q(".tm-hint").textContent = editing ? "Change From or To to move this entry, then save."
+      : wildcard ? "Any language is a fallback. A specific language pair takes priority."
+      : "Auto-detect uses this pair when it recognizes the source language.";
+    for (const option of origin.options) {
+      const count = rows.filter(r => r.language === language.value && (r.source ?? "*") === option.value).length;
+      const title = option.value === "*" ? "Any language" : option.value;
+      option.textContent = count && !option.selected ? title + " (" + count + ")" : title;
+    }
     const query = fold(search.value.trim());
     const results = items.filter(r => fold(r.term).includes(query) || fold(r.preferred).includes(query))
       .sort((a,b) => a.term.localeCompare(b.term));
     q(".tm-meta strong").textContent = query ? results.length + " of " + items.length : items.length + (items.length === 1 ? " entry" : " entries");
     const unique = new Set(items.map(r => fold(r.term)));
-    q(".tm-meta span").textContent = unique.size < items.length ? "Duplicates: keep one translation" : items.length > 100 ? "100 matches per request" : "Up to 100 per language";
+    q(".tm-meta span").textContent = unique.size < items.length ? "Duplicates: keep one translation" : items.length > 100 ? "100 matches per request" : "Up to 100 per pair";
     list.replaceChildren();
     if (!results.length) {
       const empty = document.createElement("p");
@@ -124,17 +137,34 @@ export function termManager({button, languages, target, save, selection, extensi
   }
   form.onsubmit = e => {
     e.preventDefault();
-    commit({original:editing, language:language.value, term:source.value.trim(), preferred:preferred.value.trim()});
+    commit({original:editing, source:origin.value === "*" ? undefined : origin.value, language:language.value, term:source.value.trim(), preferred:preferred.value.trim()});
   };
-  cancel.onclick = () => { start(); render(); };
+  cancel.onclick = () => {
+    if (editing) { origin.value = editing.source ?? "*"; language.value = editing.language; }
+    start(); render();
+  };
   search.oninput = () => { deleting = null; render(); };
-  language.onchange = () => { start(); search.value = ""; render(); list.scrollTop = 0; };
+  origin.onchange = language.onchange = () => {
+    deleting = null;
+    error();
+    search.value = "";
+    render();
+    list.scrollTop = 0;
+  };
+  swap.onclick = () => {
+    [origin.value, language.value] = [language.value, origin.value];
+    if (!editing) [source.value, preferred.value] = [preferred.value, source.value];
+    origin.onchange();
+  };
   q(".tm-close").onclick = () => dialog.close();
   button.innerHTML = icon("book") + "<span>Glossary</span>";
   button.onclick = () => {
-    const available = [...new Set([...languages(), ...rows.map(r=>r.language).filter(Boolean)])];
+    const available = [...new Set([...languages(), ...rows.flatMap(r=>[r.language,r.source]).filter(Boolean)])];
     language.replaceChildren(...available.map(name => new Option(name,name)));
     if (available.includes(target())) language.value = target();
+    origin.replaceChildren(new Option("Any language", "*"), ...available.map(name => new Option(name,name)));
+    const fromName = from();
+    origin.value = available.includes(fromName) ? fromName : "*";
     start();
     search.value = "";
     const term = selection?.()?.trim();

@@ -61,7 +61,7 @@ const speech = createSpeechControl({
 // Serialize bridge merges and extension edits in the service worker.
 let queue = Promise.resolve();
 function transact(message, sender) {
-  const sync = message.type === "terms-sync";
+  const sync = message.type === "terms-sync-v3";
   if (sync ? (sender.origin !== "https://translate.aerra.io" || sender.frameId !== 0 || sender.tab?.incognito)
            : sender.url !== chrome.runtime.getURL("popup.html")) {
     return Promise.reject(Error("Invalid glossary sender."));
@@ -78,7 +78,7 @@ function transact(message, sender) {
 }
 
 const HANDLERS = {
-  "terms-sync": transact,
+  "terms-sync-v3": transact,
   "terms-edit": transact,
   translate: (m) => api.translate(m.text, m.target ? { target: m.target } : {}),
   dictionary: (m) => api.dictionary(m.term),

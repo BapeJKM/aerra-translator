@@ -5,6 +5,13 @@ import { getSettings, saveSettings } from "./lib/settings.js";
 const $ = (id) => document.getElementById(id);
 const api = createApi({ fetch: (...a) => fetch(...a), getSettings });
 
+let detected, requestId = 0;
+function invalidate() {
+  detected = undefined;
+  requestId++;
+  $("out").textContent = "";
+  $("copy").hidden = true;
+}
 async function init() {
   const s = await getSettings();
   try {
@@ -14,10 +21,15 @@ async function init() {
     $("target").replaceChildren(new Option(s.target, s.target));
   }
   $("target").value = s.target;
+  const names = new Set(Array.from($("target").options, option => option.value));
+  if (s.source !== "auto") names.add(s.source);
+  $("source").replaceChildren(new Option("Auto-detect","auto"), ...Array.from(names, name => new Option(name,name)));
+  $("source").value = s.source;
   const button = $("open-glossary");
   const terms = globalThis.aerraTerms;
   const refresh = termManager({
     button, extension: true, languages: () => Array.from($("target").options, option => option.value),
+    from: () => $("source").value === "auto" ? (detected === "English" ? "English (US)" : detected) : $("source").value,
     target: () => $("target").value, selection: () => $("text").value.slice($("text").selectionStart, $("text").selectionEnd),
     save: async change => {
       const response = await chrome.runtime.sendMessage({type:"terms-edit", change});
@@ -38,16 +50,21 @@ async function init() {
 }
 
 async function translate() {
+  const id = ++requestId;
   const text = $("text").value.trim();
   if (!text) return;
   $("out").classList.remove("bad");
   $("out").textContent = "Translating…";
   $("copy").hidden = true;
   try {
-    const { translation } = await api.translate(text, { target: $("target").value });
+    const result = await api.translate(text, { source: $("source").value, target: $("target").value });
+    if (id !== requestId) return;
+    const { translation } = result;
+    detected = result.detected;
     $("out").textContent = translation;
     $("copy").hidden = false;
   } catch (e) {
+    if (id !== requestId) return;
     $("out").textContent = e.message;
     $("out").classList.add("bad");
   }
@@ -57,6 +74,9 @@ $("go").addEventListener("click", translate);
 $("text").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) translate();
 });
+$("source").addEventListener("change", () => saveSettings({ source: $("source").value }));
+$("text").addEventListener("input", invalidate);
+for (const field of ["source", "target"]) $(field).addEventListener("change", invalidate);
 $("target").addEventListener("change", () => saveSettings({ target: $("target").value }));
 $("copy").addEventListener("click", () => navigator.clipboard.writeText($("out").textContent));
 $("options").addEventListener("click", () => chrome.runtime.openOptionsPage());

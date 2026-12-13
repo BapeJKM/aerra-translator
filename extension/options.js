@@ -20,7 +20,7 @@ $("formality").addEventListener("change", () => { address = $("formality").value
 
 const OTHER = "__other__";
 const chosenModel = () => ($("model").value === OTHER ? $("custom-model").value.trim() : $("model").value);
-const form = () => ({ apiKey: $("key").value.trim(), target: $("target").value, style: $("style").value, model: chosenModel(), ipa: $("ipa").checked, server: $("server").value.trim() || DEFAULT_SERVER });
+const form = () => ({ apiKey: $("key").value.trim(), target: $("target").value, source: $("source").value, style: $("style").value, model: chosenModel(), ipa: $("ipa").checked, server: $("server").value.trim() || DEFAULT_SERVER });
 
 /** The models the server offers (Sol, Terra, Luna), "Default" first and "Other" for any OpenRouter id. */
 function fillModels(models, defaultId, saved) {
@@ -58,6 +58,10 @@ async function fillLanguages(settings) {
     say("status", "Could not load the language list from the server.", true);
   }
   select.value = settings.target;
+  const names = new Set(Array.from(select.options, option => option.value));
+  if (settings.source !== "auto") names.add(settings.source);
+  $("source").replaceChildren(new Option("Auto-detect","auto"), ...Array.from(names, name => new Option(name,name)));
+  $("source").value = settings.source;
 }
 
 /** A server other than the default needs the user's permission to be called. */
@@ -89,7 +93,7 @@ $("check").addEventListener("click", async () => {
   say("key-status", "Checking…");
   try {
     // Checks the key and the chosen model in one small request.
-    await createApi({ fetch: (...a) => fetch(...a), getSettings: async () => settings }).translate("ok", { target: "German" });
+    await createApi({ fetch: (...a) => fetch(...a), getSettings: async () => settings }).translate("ok", { source: "auto", target: "German" });
     say("key-status", "Key works.", "good");
   } catch (e) {
     say("key-status", e.message, true);

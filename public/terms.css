@@ -19,7 +19,12 @@
 .terms h2 { font-size:21px; font-weight:650; letter-spacing:-.03em; margin:0; gap:10px; }
 .terms h2 svg { color:var(--accent); width:24px; height:24px; }
 .terms .tm-close { margin-right:-8px; }
-.tm-tools { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap:12px; margin:16px 0; }
+.tm-tools { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.1fr); gap:8px; align-items:end; margin:10px 0 0; }
+.tm-tools select { margin-top:5px; }
+.tm-tools .tm-swap { padding:0; width:36px; height:42px; color:var(--accent); }
+.tm-tools .tm-swap:disabled { opacity:.5; cursor:default; color:var(--muted); }
+.terms .tm-hint { color:var(--muted); font-size:12px; margin:7px 0 16px; }
+.terms[open] { overscroll-behavior:contain; }
 .terms :is(input, select) {
   display:block; min-width:0; width:100%; height:42px; padding:0 11px;
   color:var(--text); background-color:var(--surface-2); border:1px solid var(--border);
@@ -66,7 +71,18 @@ body.popup:has(.terms[open]) { height:570px; width:360px; overflow:hidden; }
   .terms { padding:14px 16px; }
   .terms form { grid-template-columns:minmax(0,1fr); gap:10px; }
   .terms :is(input,select) { font-size:16px; }
-  .tm-tools { gap:8px; margin:10px 0 14px; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); }
+  .tm-tools { gap:8px 3px; margin:6px 0 0; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+  .tm-tools .tm-search { grid-column:1/-1; }
+  .terms .tm-hint { margin-bottom:10px; }
+  .popup .terms { padding:9px 14px; }
+  .popup .terms form { gap:6px; }
+  .popup .tm-list { min-height:70px; }
+  .popup .tm-meta { margin:8px 0 5px; }
+  .popup .terms footer { margin-top:7px; }
+  .popup .terms :is(input, select) { height:36px; font-size:14px; }
+  .popup .terms select { padding-inline:8px; }
+  .popup .tm-search svg { top:9px; }
+  .popup .tm-tools .tm-swap { height:36px; }
   .tm-actions { justify-content:flex-end; }
   .tm-actions .tm-save { flex:1; }
   .tm-meta { margin-top:16px; }
@@ -75,5 +91,5 @@ body.popup:has(.terms[open]) { height:570px; width:360px; overflow:hidden; }
   .tm-line > div { grid-column:2; grid-row:1/3; }
   .tm-line button { min-width:42px; height:42px; }
   .tm-list { max-height:none; }
-  .popup .tm-list { max-height:147px; }
+  .popup .tm-list { max-height:124px; }
 }

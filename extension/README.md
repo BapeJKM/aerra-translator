@@ -10,7 +10,7 @@ user's own OpenRouter key.
 - `Alt+Shift+R` translates the focused field's text (or its selection) and replaces it, through the
   editor's own `insertText` so `Ctrl+Z` undoes it.
 - The toolbar popup translates any typed text.
-- Options: key, target language, style, IPA on/off, model (server default Terra, Sol, Luna, or any OpenRouter
+- Options: key, source and target languages, style, IPA on/off, model (server default Terra, Sol, Luna, or any OpenRouter
   model id under "Other"), server.
 
 ## Style and formality
@@ -23,13 +23,17 @@ In **Options → Form of address**, choose **Auto** to keep the original form, *
 
 Open **Glossary** in the [web app](https://translate.aerra.io/#glossary) or the Chrome toolbar popup. On a phone, tap the book icon. Select text in the input first to fill in the source term.
 
-1. Choose the output language, for example **German**.
-2. Enter **workspace** as the source term and **Arbeitsbereich** as the preferred translation. Click **Add**.
-3. Search either column to find a term. Use the pencil to edit it or the trash icon to delete it.
+1. Choose **From** and **To**. Try **English (US) → Russian**.
+2. Enter **gift** and **подарок**, then click **Add**. Switch to **German → Russian** and add **Gift** and **яд**. Each pair has its own entries. The swap button opens the reverse direction without creating a reverse entry.
+3. Search either column to find a term. Click the pencil to edit it. Change From or To during editing to move the entry, then click **Save**.
 
-**No account required.** With Aerra Translator for Chrome 1.2.0 or later, the two lists merge automatically when you open translate.aerra.io in the same regular Chrome profile. If the site is closed, changes appear next time you open it. This does not sync across devices or profiles. Without the extension, terms stay in the current browser.
+**Auto-detect** is a translator setting. The model uses the sentence to identify the language and choose among matching entries in the same request. For example, “This gift is for you” and “Dieses Gift ist gefährlich” use different entries. For a single ambiguous word, choose the source manually. In Chrome, set it in the popup or Options. This also applies to selected text and drafts.
 
-Identical entries merge. If older lists disagree, both translations appear so you can remove the unwanted one. For simultaneous edits to the same entry, the latest edit wins and deletion takes precedence. You can add up to 100 entries per language, with 100 characters on each side. Matching ignores case. Only matching pairs go with translation requests. The model may adjust the wording.
+**Any language** is a glossary fallback. Entries from older versions appear here. A specific direction takes priority. For a manual translation, the client filters out other source languages. Auto-detect sends matching candidates for the selected target with source labels, so the model can choose the right one.
+
+**No account required.** With Aerra Translator for Chrome 1.3.0 or later, the two lists merge automatically when you open translate.aerra.io in the same regular Chrome profile. If the site is closed, changes appear next time you open it. This does not sync across devices or profiles. Without the extension, terms stay in the current browser.
+
+Identical entries merge. If older lists disagree, both translations appear so you can remove the unwanted one. For simultaneous edits to the same entry, the latest edit wins and deletion takes precedence. You can add up to 100 entries per direction, with 100 characters on each side. Matching ignores case. Only matching pairs go with translation requests. The model may adjust the wording.
 
 ## Files
 
@@ -48,7 +52,7 @@ Identical entries merge. If older lists disagree, both translations appear so yo
 
 ## Install
 
-Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) and choose **Add to Chrome**. If the listing isn't available yet, [download the extension ZIP](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.2.0/aerra-translator-1.2.0.zip) and extract it.
+Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) and choose **Add to Chrome**. If the listing isn't available yet, [download the extension ZIP](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.3.0/aerra-translator-1.3.0.zip) and extract it.
 
 For a manual install, open `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select the extracted folder or this directory if you cloned the repository.
 

@@ -43,13 +43,16 @@ export function createApi({ fetch, getSettings }) {
       const model = opts.model ?? s.model;
       const style = opts.style ?? s.style ?? "normal";
       const payload = { text, target: opts.target ?? s.target, style, ...(model ? { model } : {}) };
+      const source = opts.source ?? s.source;
+      if (source && source !== "auto") payload.source = source;
       if (style !== "raw" && ["formal", "informal"].includes(s.formality)) payload.formality = s.formality;
       return call("/translate", withTerms(payload, s.glossary), { settings: s });
     },
     /** { entry } for one word or a short phrase. */
     async dictionary(term, opts = {}) {
       const s = await getSettings();
-      return call("/dictionary", { term, target: opts.target ?? s.target });
+      const source = opts.source ?? s.source;
+      return call("/dictionary", { term, target: opts.target ?? s.target, ...(source && source !== "auto" ? {source} : {}) });
     },
     /** { ipa } for English text; language is "English (US)" or "English (UK)". */
     ipa: (text, language) => call("/ipa", { text, variant: language }),
