@@ -13,6 +13,12 @@ user's own OpenRouter key.
 - Options: key, target language, style, IPA on/off, model (server default Terra, Sol, Luna, or any OpenRouter
   model id under "Other"), server.
 
+## Style and formality
+
+In **Options → Style**, choose **Normal** for a close translation, **Chat** for a conversational message or **Raw** for casual texting. Use Terra or Sol for Raw. Luna supports Normal and Chat.
+
+The separate **Auto**, **Informal** and **Formal** controls are available in the [web app](https://translate.aerra.io/) under **Translation style** with Normal or Chat. The extension has no separate formality switch.
+
 ## Files
 
 - `manifest.json`: permissions `storage`, `contextMenus`, `activeTab`, `scripting`, `offscreen`;

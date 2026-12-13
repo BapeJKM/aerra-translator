@@ -5,6 +5,7 @@
   <a href="https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla"><b>Chrome Web Store</b></a> &nbsp;·&nbsp;
   <a href="#chrome-extension">Install from ZIP</a> &nbsp;·&nbsp;
   <a href="https://translate.aerra.io/docs">API docs</a> &nbsp;·&nbsp;
+  <a href="#style-and-formality">Style &amp; formality</a> &nbsp;·&nbsp;
   <a href="#run-locally">Run locally</a> &nbsp;·&nbsp;
   <a href="https://translate.aerra.io/privacy">Privacy</a> &nbsp;·&nbsp;
   <a href="#license">License</a>
@@ -15,6 +16,26 @@ Select a sentence to read it in your language. When you're ready to reply, type 
 **Bring your own [OpenRouter key](https://openrouter.ai/settings/keys).** OpenRouter bills your account for model requests. To try the [web app](https://translate.aerra.io/), click **Add key**, choose a language and start typing.
 
 [![A Russian sentence translated into English beside the selected text, with pronunciation and audio controls](store/screenshot-1-panel.png)](store/screenshot-1-panel.png)
+
+## Style and formality
+
+In the [web app](https://translate.aerra.io/), open **Translation style** below the input. Pick how the message should sound, then choose how to address the reader.
+
+| Style | How it reads | Form of address |
+| :--- | :--- | :--- |
+| **Normal** | Stays close to the original wording and tone. | Auto, Informal or Formal |
+| **Chat** | Sounds like a message you'd send in a chat. | Auto, Informal or Formal |
+| **Raw** | Sounds like a quick text to a friend. | Always informal |
+
+**Auto** keeps the original form of address. When the source leaves it open, choose one explicitly. For example, “Can you call me tomorrow?” could come out two ways in German.
+
+| Informal · *du* | Formal · *Sie* |
+| :--- | :--- |
+| Kannst du mich morgen anrufen? | Können Sie mich morgen anrufen? |
+
+The same choice applies to *tu* and *vous* in French or *ты* and *вы* in Russian. Switching back from Raw restores your previous choice. Among the built-in models, **Terra** and **Sol** support Raw. **Luna** supports Normal and Chat.
+
+The Chrome extension has a **Style** menu. For a separate **Formal** or **Informal** setting, use the web app or the [API](#api).
 
 ## Chrome extension
 
@@ -38,13 +59,33 @@ Open **Options**, paste your OpenRouter key, choose a target language and click 
 | :---: | :---: |
 | ![Dictionary panel](store/screenshot-2-dictionary.png) | ![Language, style and model settings](store/screenshot-3-options.png) |
 
+Right-click selected text and choose **Translate with Aerra**, or open the toolbar popup to translate text you type or paste. In the panel, copy the result or play, pause and resume the audio.
+
+In **Options**, choose a style and model, toggle English pronunciation or connect your own server. Choose **Other** to enter an OpenRouter model ID. **Check** verifies your key and model with a small translation request.
+
 Chrome restricts extensions on internal pages. In embedded editors, try the toolbar popup if the shortcut doesn't work.
 
 ## Web app
 
-Speak into the microphone to dictate a message, or switch to **Conversation** when two people are taking turns. Select part of a translation and click the speaker to hear just that passage.
+### Translate and revise
 
-In **Settings**, adjust how long the app waits before translating as you type. Live translation can make several billed requests while you draft a sentence. Advanced mode lets you choose separate models for translation, dictation and speech.
+- **Languages.** Let Aerra detect the source language or pick it yourself. Search the language lists, pin favorites to the top of both lists or swap languages for a reply. The [language list](https://translate.aerra.io/api/v1/config) includes US and UK English as well as Simplified and Traditional Chinese.
+- **Long texts.** Paste up to 50,000 characters. Aerra translates long passages in sections and reuses cached sections when you edit the text without changing settings.
+- **Live translation.** A finished sentence translates immediately. For a pause mid-sentence, set **Live delay** from 0.2 to 4 seconds. Luna offers Live by default. Enable **Live for every model** to use it with Terra or Sol. Each pause can trigger a billed request.
+- **Manual translation.** Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> on Mac. You can also set Enter to translate and Shift+Enter to start a new line. Undo and redo let you revisit earlier drafts.
+- **Dictionary and alternatives.** Look up a word or short phrase. Select part of a finished translation to see other ways to say it, then click a suggestion to replace that passage. You can also edit the result directly and copy it.
+
+### Speak and listen
+
+- **Dictation.** Speak into the microphone and watch the text appear as you talk.
+- **Conversation.** Choose two languages and take turns speaking. Each person can choose the voice the other person hears. Adjust playback speed or turn automatic read-aloud off.
+- **Pronunciation.** Toggle **[ ]** to see English phonetic transcription (IPA). Listen to the source, translation or a dictionary entry. Select a passage to hear just that part. You can pause and resume playback.
+
+### Settings and history
+
+- **Models.** Choose Terra, Sol or Luna. In **Advanced mode**, search OpenRouter separately for translation, speech recognition and text-to-speech models. Choose a voice when the speech model offers one. If a backup model takes over before translation starts, the app shows which model answered.
+- **History.** Search and reopen translations saved in this browser. Keep them for a day, a week (default), a month or forever. You can clear history manually.
+- **Appearance.** Switch between light and dark themes on desktop.
 
 ## API
 
@@ -54,8 +95,10 @@ Check the [available languages and models](https://translate.aerra.io/api/v1/con
 curl https://translate.aerra.io/api/v1/translate \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"text":"Are we still on for lunch?","target":"German","style":"chat"}'
+  -d '{"text":"Can you call me tomorrow?","target":"German","style":"chat","formality":"formal"}'
 ```
+
+Use `"formality":"informal"` for the familiar form or omit `formality` for Auto. The `raw` style ignores this field.
 
 The [API reference](https://translate.aerra.io/docs) covers streaming, dictionary lookups, English pronunciation and audio.
 
