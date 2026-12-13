@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Aerra Translator</title>
+  <link rel="stylesheet" href="page.css" />
+</head>
+<body class="popup">
+  <main class="page">
+    <textarea id="text" rows="4" placeholder="Type or paste text" aria-label="Text to translate"></textarea>
+    <div class="row">
+      <select id="target" aria-label="Translate into"></select>
+      <button id="go" type="button">Translate</button>
+    </div>
+    <p id="out" class="out" aria-live="polite"></p>
+    <div class="row end">
+      <button id="copy" type="button" class="secondary" hidden>Copy</button>
+      <button id="options" type="button" class="link">Options</button>
+    </div>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

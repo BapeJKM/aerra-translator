@@ -1,0 +1,100 @@
+import { createApi, DEFAULT_SERVER } from "./lib/api.js";
+import { DEFAULTS, MODEL_ID, getSettings, saveSettings } from "./lib/settings.js";
+
+const $ = (id) => document.getElementById(id);
+/** tone: "bad" in red, "good" in green, none in grey. */
+const say = (id, text, tone = "") => {
+  $(id).textContent = text;
+  $(id).classList.toggle("bad", tone === "bad" || tone === true);
+  $(id).classList.toggle("good", tone === "good");
+};
+const OTHER = "__other__";
+const chosenModel = () => ($("model").value === OTHER ? $("custom-model").value.trim() : $("model").value);
+const form = () => ({ apiKey: $("key").value.trim(), target: $("target").value, style: $("style").value, model: chosenModel(), ipa: $("ipa").checked, server: $("server").value.trim() || DEFAULT_SERVER });
+
+/** The models the server offers (Sol, Terra, Luna), "Default" first and "Other" for any OpenRouter id. */
+function fillModels(models, defaultId, saved) {
+  const select = $("model");
+  const defaultName = models.find((m) => m.id === defaultId)?.label ?? "Terra";
+  select.replaceChildren(
+    new Option(`Default (${defaultName})`, ""),
+    ...models.map((m) => new Option(m.tag ? `${m.label}: ${m.tag}` : m.label, m.id)),
+    new Option("Other OpenRouter model…", OTHER),
+  );
+  const listed = saved === "" || models.some((m) => m.id === saved);
+  select.value = listed ? saved : OTHER;
+  $("custom-model").value = listed ? "" : saved;
+  $("custom-model").hidden = select.value !== OTHER;
+}
+
+async function fillLanguages(settings) {
+  const select = $("target");
+  try {
+    const api = createApi({ fetch: (...a) => fetch(...a), getSettings: async () => settings });
+    const { languages, models, defaultModel } = await api.config();
+    select.replaceChildren(...languages.map((l) => new Option(l, l)));
+    fillModels(models ?? [], defaultModel, settings.model);
+  } catch {
+    select.replaceChildren(new Option(settings.target, settings.target));
+    fillModels([], "", settings.model);
+    say("status", "Could not load the language list from the server.", true);
+  }
+  select.value = settings.target;
+}
+
+/** A server other than the default needs the user's permission to be called. */
+async function allowServer(server) {
+  if (server === DEFAULT_SERVER) return true;
+  try {
+    return await chrome.permissions.request({ origins: [`${new URL(server).origin}/*`] });
+  } catch {
+    return false;
+  }
+}
+
+async function init() {
+  const s = await getSettings();
+  $("key").value = s.apiKey;
+  $("style").value = s.style;
+  $("ipa").checked = s.ipa !== false;
+  $("server").value = s.server;
+  await fillLanguages(s);
+}
+
+$("check").addEventListener("click", async () => {
+  const settings = { ...DEFAULTS, ...form() };
+  if (!settings.apiKey) return say("key-status", "Paste your key first.", true);
+  if (!(await allowServer(settings.server))) return say("key-status", "The extension may not call that server.", true);
+  say("key-status", "Checking…");
+  try {
+    // Checks the key and the chosen model in one small request.
+    await createApi({ fetch: (...a) => fetch(...a), getSettings: async () => settings }).translate("ok", { target: "German" });
+    say("key-status", "Key works.", "good");
+  } catch (e) {
+    say("key-status", e.message, true);
+  }
+});
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const values = form();
+  if (values.apiKey && !/^sk-or-[A-Za-z0-9_-]{16,200}$/.test(values.apiKey)) return say("status", "That is not an OpenRouter key.", true);
+  if ($("model").value === OTHER && !MODEL_ID.test(values.model)) return say("status", "Enter an OpenRouter model id like author/model.", true);
+  try {
+    new URL(values.server);
+  } catch {
+    return say("status", "The server address is not a URL.", true);
+  }
+  if (!(await allowServer(values.server))) return say("status", "The extension may not call that server.", true);
+  await saveSettings(values);
+  say("status", "Saved.", "good");
+});
+
+$("model").addEventListener("change", () => {
+  $("custom-model").hidden = $("model").value !== OTHER;
+  if (!$("custom-model").hidden) $("custom-model").focus();
+});
+
+$("shortcuts").addEventListener("click", () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" }));
+
+init();

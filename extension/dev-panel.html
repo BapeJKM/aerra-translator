@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Extension panel check (local only)</title>
+  <!-- Not part of the extension (the manifest never references it): a page to look at content.js
+       with a stubbed chrome API. Serve the extension folder over http and open this file. -->
+  <style>
+    body { font: 16px/1.6 Georgia, serif; max-width: 680px; margin: 40px auto; padding: 0 16px; }
+    textarea { width: 100%; height: 90px; font: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Sample article</h1>
+  <p id="p1">Нам нужно наверстать упущенное до конца недели, иначе релиз сдвинется.</p>
+  <p id="p2">The committee thoroughly reviewed the proposal before the meeting.</p>
+  <p id="p3">bank</p>
+  <textarea id="field">Привет, как дела?</textarea>
+  <script>
+    const canned = {
+      translate: (m) => m.text.startsWith("Нам")
+        ? { translation: "We need to catch up by the end of the week, or the release will slip.", detected: "Russian", model: "Terra" }
+        : m.text === "bank" ? { translation: "банк", detected: "English", model: "Terra" }
+        : m.text.startsWith("Привет") ? { translation: "Hi, how are you?", model: "Terra" }
+        : { translation: "Комитет тщательно рассмотрел предложение перед встречей.", detected: "English", model: "Terra" },
+      ipa: (m) => ({ ipa: m.text.length > 30 ? "wi nid tə kætʃ ʌp baɪ ði ɛnd əv ðə wik" : "ˈθɝoʊli" }),
+      dictionary: () => ({ entry: { entries: [{ pos: "noun", senses: [{ translations: ["банк"] }, { translations: ["берег"] }] }, { pos: "verb", senses: [{ translations: ["класть в банк"] }] }] } }),
+      speak: () => null,
+      audio: () => null,
+    };
+    const listeners = [];
+    window.chrome = {
+      runtime: {
+        getURL: (p) => new URL(p, location.href).href,
+        sendMessage: async (m) => (await new Promise((r) => setTimeout(r, 250)), { ok: true, data: canned[m.type]?.(m) }),
+        onMessage: { addListener: (fn) => listeners.push(fn) },
+      },
+      storage: { local: { get: async () => ({ target: window.devTarget || "English (US)", ipa: window.devIpa ?? true }), set: async (v) => { if ("ipa" in v) window.devIpa = v.ipa; } } },
+    };
+    window.devSend = (message) => listeners.forEach((fn) => fn(message, {}, () => {}));
+  </script>
+  <script src="content.js"></script>
+  <script>
+    // Store screenshots (scripts/store_shots.mjs): ?shot=panel|word opens the panel by itself with
+    // real API answers from /__answers.json, served by that script.
+    const shot = new URLSearchParams(location.search).get("shot");
+    if (shot) (async () => {
+      const a = await (await fetch("/__answers.json")).json();
+      canned.translate = (m) => (m.text === "bank" ? a.word.translate : a.sentence.translate);
+      canned.ipa = (m) => (m.text === "bank" ? a.word.ipa : a.sentence.ipa);
+      canned.dictionary = () => a.word.dictionary;
+      document.querySelector("h1").textContent = "Release notes";
+      document.getElementById("field").hidden = true;
+      document.body.style.cssText = "font: 19px/1.7 Georgia, serif; max-width: 640px; margin: 60px auto; color: #1d2230";
+      if (shot === "word") {
+        window.devTarget = "Russian";
+        document.getElementById("p2").hidden = true; // headless capture windows are short: keep room below the word
+      }
+      const p = document.getElementById(shot === "word" ? "p3" : "p1");
+      const r = document.createRange();
+      r.selectNodeContents(p);
+      getSelection().removeAllRanges();
+      getSelection().addRange(r);
+      window.devSend({ type: "show-panel" });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Aerra Translator options</title>
+  <link rel="stylesheet" href="page.css" />
+</head>
+<body>
+  <main class="page">
+    <h1><img src="icons/icon-32.png" width="24" height="24" alt="" /> Aerra Translator</h1>
+    <form id="form">
+      <label for="key">Your OpenRouter key</label>
+      <div class="row">
+        <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-v1-…" />
+        <button id="check" type="button" class="secondary">Check</button>
+      </div>
+      <p class="note">Every translation is billed to your OpenRouter account. The key stays in this browser's extension storage and goes only to the translator server you choose below. <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Create a key</a></p>
+      <p id="key-status" class="status" role="status"></p>
+
+      <label for="target">Translate into</label>
+      <select id="target"></select>
+
+      <label for="model">Model</label>
+      <select id="model"></select>
+      <input id="custom-model" type="text" spellcheck="false" placeholder="author/model, for example meta-llama/llama-4-maverick:free" aria-label="OpenRouter model id" hidden />
+      <p class="note">Any OpenRouter model works under "Other". Untested models may translate worse or cost more. <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">Browse models</a></p>
+
+      <label for="style">Style</label>
+      <select id="style">
+        <option value="normal">Normal: faithful translation, as written</option>
+        <option value="chat">Chat: a natural messenger message</option>
+        <option value="raw">Raw: casual, like a native texting a friend</option>
+      </select>
+
+      <label class="check"><input id="ipa" type="checkbox" /> Show pronunciation (IPA) when one side is English</label>
+
+      <label for="server">Translator server</label>
+      <input id="server" type="url" spellcheck="false" />
+      <p class="note">Leave as is unless you run your own copy of the translator.</p>
+
+      <div class="actions">
+        <p id="status" class="status" role="status"></p>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+
+    <h2>How to use it</h2>
+    <ul>
+      <li>Select text on any page: a blue dot appears. Point at it or click it to see the translation, its pronunciation for English, and the dictionary for one word.</li>
+      <li>Or right-click the selection and choose <b>Translate with Aerra</b>, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>.</li>
+      <li>Type in any field, then press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>: the field's text, or the selected part of it, is replaced by its translation. <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings the original back in most editors.</li>
+    </ul>
+    <p class="note">Change the shortcuts: <button id="shortcuts" type="button" class="link">Keyboard shortcuts</button></p>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

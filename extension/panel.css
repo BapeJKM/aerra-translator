@@ -1,0 +1,107 @@
+/* The panel inside the page (shadow DOM), in the site's own look: same colors, font and radius. */
+:host {
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --border: #e3e5e9;
+  --text: #16181d;
+  --muted: #6b7079;
+  --hover: #eef0f3;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --error: #dc2626;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 28px rgba(16, 24, 40, 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :host {
+    --surface: #16171b;
+    --surface-2: #1a1b20;
+    --border: #282a30;
+    --text: #ecedf0;
+    --muted: #8d9099;
+    --hover: #23252b;
+    --accent: #6ea0ff;
+    --accent-soft: rgba(110, 160, 255, 0.14);
+    --error: #f87171;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+
+.dot, .panel, .toast {
+  position: fixed;
+  font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--text);
+}
+
+.dot {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.dot:hover { transform: scale(1.12); }
+
+.panel {
+  width: 360px;
+  max-width: calc(100vw - 16px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 0 14px; }
+.brand { font-size: 12px; font-weight: 600; color: var(--accent); }
+.body { padding: 4px 14px 10px; }
+.translation { margin: 0; font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.muted { margin: 4px 0; color: var(--muted); }
+.ipa { margin: 4px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.dict { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.dict-row { margin: 0 0 2px; font-size: 13px; }
+.pos { color: var(--muted); font-style: italic; }
+.error { color: var(--error); padding: 2px 0 4px; }
+.foot { display: flex; align-items: center; gap: 2px; margin: 6px -6px 0; }
+.model { margin-left: auto; padding-right: 6px; color: var(--muted); font-size: 12px; }
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.icon:hover { background: var(--hover); color: var(--text); }
+.icon[data-state="playing"] { color: var(--accent); background: var(--accent-soft); }
+.icon[data-state="paused"] { color: var(--accent); }
+.icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon[data-state="playing"] svg rect, .icon svg rect[width="10"] { fill: currentColor; stroke: none; }
+
+.ipa-toggle { width: auto; padding: 0 8px; font: 600 13px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: 1px; }
+.ipa-toggle[aria-pressed="true"] { color: var(--accent); }
+.ipa-toggle:disabled { opacity: 0.4; cursor: default; }
+.ipa-toggle:disabled:hover { background: transparent; color: var(--muted); }
+
+.link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+
+.toast {
+  right: 16px;
+  bottom: 16px;
+  max-width: 320px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.toast.bad { color: var(--error); }

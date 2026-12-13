@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Aerra Translator privacy policy</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=5" />
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/app.css" />
+  <style>
+    .docs { width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 20px 64px; box-sizing: border-box; }
+    .docs h1 { margin: 8px 0 4px; font-size: 26px; font-weight: 600; }
+    .docs h2 { margin: 32px 0 8px; font-size: 19px; font-weight: 600; }
+    .docs .lead { color: var(--muted); margin: 0 0 8px; }
+    .docs a { color: var(--accent); }
+    .docs li { margin-bottom: 6px; }
+    .docs-back { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand docs-back" href="/">
+      <img src="/icons/logo-64.png?v=5" width="30" height="30" alt="" />
+      <span><span class="brand-name">Aerra</span> Translator</span>
+    </a>
+  </header>
+  <main class="docs">
+    <h1>Privacy policy</h1>
+    <p class="lead">Aerra Translator: the site translate.aerra.io and the Aerra Translator browser extension. Last updated December 13, 2026.</p>
+
+    <h2>What the translator handles</h2>
+    <ul>
+      <li><b>Text you ask to translate.</b> On the site, what you type, paste or dictate. In the extension, the text you select and choose to translate, or the text of the field you translate with the shortcut. Nothing is read or sent until you ask for a translation.</li>
+      <li><b>Your OpenRouter API key.</b> You add it yourself. Every request is billed to your own OpenRouter account.</li>
+      <li><b>Your settings:</b> target language, style, model and similar choices.</li>
+      <li><b>Voice recordings,</b> only on the site and only while you dictate.</li>
+    </ul>
+
+    <h2>Where it goes</h2>
+    <ul>
+      <li>A translation request goes over HTTPS to the translator's server at translate.aerra.io, which runs on Cloudflare. The server passes the text and your key to <a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter</a>, which sends it to the AI model that produces the translation, speech or transcription. Their own privacy policies apply to that processing.</li>
+      <li>The server does not store or log the text, the translation, recordings or your key. Rate limits count requests per one-way hash of the key over one minute; the key itself is never a stored value.</li>
+      <li>Cloudflare, as the hosting provider, processes standard connection data such as your IP address under <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">its privacy policy</a>.</li>
+    </ul>
+
+    <h2>What stays on your device</h2>
+    <ul>
+      <li>The extension keeps your key and settings in the browser's extension storage. They are sent only to the translator server you choose in its options.</li>
+      <li>The site keeps your key encrypted in this browser, plus your settings and translation history in local storage. History is deleted automatically after the period you choose (one week by default) or when you clear it.</li>
+    </ul>
+
+    <h2>What we never do</h2>
+    <ul>
+      <li>No analytics, no tracking, no ads.</li>
+      <li>We do not sell or share your data, and do not use it for anything except the translation you asked for.</li>
+      <li>The use of information received from the extension complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</li>
+    </ul>
+
+    <h2>Removing your data</h2>
+    <p>Remove the key in the site's Settings or the extension's options, clear history in the History dialog, or uninstall the extension. Nothing about you remains on the server.</p>
+
+    <h2>Contact</h2>
+    <p>Aerra Translator is made by <a href="https://aerra.io" target="_blank" rel="noopener noreferrer">aerra.io</a>.</p>
+  </main>
+</body>
+</html>

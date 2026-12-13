@@ -1,0 +1,14 @@
+{
+  "name": "translator",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "translate.aerra.io", "custom_domain": true }],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "ratelimits": [
+    { "name": "TRANSLATE_LIMITER", "namespace_id": "4201", "simple": { "limit": 30, "period": 60 } },
+    // Translations alone: instant mode can send one request per keystroke.
+    { "name": "LIVE_LIMITER", "namespace_id": "4202", "simple": { "limit": 300, "period": 60 } }
+  ]
+}

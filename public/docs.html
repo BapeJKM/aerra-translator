@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Aerra Translator API</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=5" />
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/app.css" />
+  <style>
+    .docs { width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 20px 64px; box-sizing: border-box; }
+    .docs h1 { margin: 8px 0 4px; font-size: 26px; font-weight: 600; }
+    .docs h2 { margin: 36px 0 8px; font-size: 19px; font-weight: 600; }
+    .docs h3 { margin: 24px 0 6px; font-size: 15px; font-weight: 600; }
+    .docs p, .docs li { color: var(--text); }
+    .docs .lead { color: var(--muted); margin: 0 0 8px; }
+    .docs code { font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; }
+    .docs :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: var(--surface-2); }
+    .docs pre { margin: 8px 0; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .docs table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .docs th, .docs td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .docs th { color: var(--muted); font-weight: 500; }
+    .docs a { color: var(--accent); }
+    .docs nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+    .docs-back { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand docs-back" href="/">
+      <img src="/icons/logo-64.png?v=5" width="30" height="30" alt="" />
+      <span><span class="brand-name">Aerra</span> Translator</span>
+    </a>
+  </header>
+  <main class="docs">
+    <h1>API</h1>
+    <p class="lead">The same translation, dictionary, pronunciation and speech the site uses, for scripts and the browser extension. You call it with your own OpenRouter key and pay OpenRouter directly.</p>
+    <nav aria-label="Sections">
+      <a href="#auth">Authentication</a>
+      <a href="#translate">Translate</a>
+      <a href="#dictionary">Dictionary</a>
+      <a href="#ipa">Pronunciation</a>
+      <a href="#speak">Speech</a>
+      <a href="#config">Languages</a>
+      <a href="#limits">Limits</a>
+      <a href="#errors">Errors</a>
+      <a href="#extension">Browser extension</a>
+    </nav>
+
+    <h2 id="auth">Authentication</h2>
+    <p>Send your <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">OpenRouter key</a> in the <code>Authorization</code> header. The server forwards it to OpenRouter for each request and does not store or log it. Calls from any origin are allowed.</p>
+    <pre><code>Authorization: Bearer sk-or-v1-…
+Content-Type: application/json</code></pre>
+    <p>Base URL: <code>https://translate.aerra.io/api/v1</code></p>
+
+    <h2 id="translate">POST /translate</h2>
+    <table>
+      <tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+      <tr><td><code>text</code></td><td>yes</td><td>Up to 50,000 characters.</td></tr>
+      <tr><td><code>target</code></td><td>yes</td><td>A language name from <a href="#config">/config</a>, for example <code>"Russian"</code> or <code>"English (US)"</code>.</td></tr>
+      <tr><td><code>source</code></td><td>no</td><td>A language name or <code>"auto"</code> (default).</td></tr>
+      <tr><td><code>model</code></td><td>no</td><td>A model id from /config. Default: Terra.</td></tr>
+      <tr><td><code>effort</code></td><td>no</td><td>One of the model's efforts. Default: its recommended one.</td></tr>
+      <tr><td><code>style</code></td><td>no</td><td><code>"normal"</code> (default), <code>"chat"</code> or <code>"raw"</code>.</td></tr>
+      <tr><td><code>formality</code></td><td>no</td><td><code>"informal"</code> or <code>"formal"</code>. Absent keeps the source's form of address.</td></tr>
+      <tr><td><code>stream</code></td><td>no</td><td><code>true</code> streams NDJSON events as the site does.</td></tr>
+    </table>
+    <pre><code>curl https://translate.aerra.io/api/v1/translate \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Let me know", "target": "German", "style": "chat"}'</code></pre>
+    <pre><code>{ "translation": "Sag mir Bescheid", "detected": "English", "model": "Terra" }</code></pre>
+    <p><code>detected</code> appears when the source was detected. <code>model</code> names the model that answered: when the chosen one fails before any text, a backup model answers. With <code>"stream": true</code> the answer is <code>application/x-ndjson</code>, one event per line: <code>{"model"}</code>, <code>{"detected"}</code>, <code>{"t": "text"}</code> pieces, then <code>{"done": true}</code> or <code>{"error"}</code>.</p>
+
+    <h2 id="dictionary">POST /dictionary</h2>
+    <p>One word or a phrase of up to 4 words on one line.</p>
+    <pre><code>{ "term": "bank", "target": "Russian", "source": "auto" }</code></pre>
+    <pre><code>{ "entry": { "lang": "English", "ipa": "bæŋk", "entries": [ { "pos": "noun", "senses": [ { "translations": ["банк"], "hint": "money" } ] } ] } }</code></pre>
+
+    <h2 id="ipa">POST /ipa</h2>
+    <p>IPA for up to 600 characters of English, American or British.</p>
+    <pre><code>{ "text": "thoroughly", "variant": "English (US)" }</code></pre>
+    <pre><code>{ "ipa": "ˈθɝoʊli" }</code></pre>
+
+    <h2 id="speak">POST /speak</h2>
+    <p>Speech as <code>audio/mpeg</code>. <code>voice</code> is <code>"female"</code> (default) or <code>"male"</code>; <code>language</code> picks the native voice clip.</p>
+    <pre><code>{ "text": "Hello there", "language": "English (US)", "voice": "female" }</code></pre>
+
+    <h2 id="config">GET /config</h2>
+    <p>No key needed. Languages, models with their efforts, and voices.</p>
+
+    <h2 id="limits">Limits</h2>
+    <p>Per key, shared with the site: 300 requests a minute for translate and IPA, 30 for dictionary and speech. Text up to 50,000 characters; speech up to 3,000.</p>
+
+    <h2 id="errors">Errors</h2>
+    <p>Errors are JSON: <code>{ "error": "…" }</code>.</p>
+    <table>
+      <tr><th>Status</th><th>Meaning</th></tr>
+      <tr><td>400</td><td>A field is missing or invalid, or the key is not an OpenRouter key.</td></tr>
+      <tr><td>401</td><td>No key: <code>{ "error": "own OpenRouter key required", "code": "key_required" }</code>.</td></tr>
+      <tr><td>413</td><td>Text too long.</td></tr>
+      <tr><td>415</td><td>Body is not <code>application/json</code>.</td></tr>
+      <tr><td>429</td><td>Too many requests in a minute for this key.</td></tr>
+      <tr><td>502</td><td>The model failed or the OpenRouter balance is empty; the message says which.</td></tr>
+    </table>
+
+    <h2 id="extension">Browser extension</h2>
+    <p>Aerra Translator for Chrome works on every site with your own OpenRouter key:</p>
+    <ul>
+      <li>Select text: a blue dot appears next to it. Point at it or click it for the translation, its pronunciation when one side is English, read-aloud with pause, copy, and the dictionary for one word.</li>
+      <li>Right-click a selection and choose <b>Translate with Aerra</b>, or press <code>Alt+Shift+T</code>.</li>
+      <li>Type in any field (a chat, an email), press <code>Alt+Shift+R</code>: the field's text, or its selected part, becomes its translation. <code>Ctrl+Z</code> brings the original back in most editors.</li>
+      <li>The toolbar button opens a small translator for any text.</li>
+    </ul>
+    <h3>Install</h3>
+    <ol>
+      <li><a href="https://github.com/BapeJKM/aerra-translator">Download the repository</a> (Code, then Download ZIP), unzip it and find its <code>extension</code> folder.</li>
+      <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b> (top right).</li>
+      <li>Choose <b>Load unpacked</b> and select the <code>extension</code> folder.</li>
+      <li>The options page opens: paste your OpenRouter key, pick the language to translate into and the style, and save.</li>
+      <li>To change the shortcuts, open <code>chrome://extensions/shortcuts</code>.</li>
+    </ol>
+    <p>How the site and the extension handle your text and key: <a href="/privacy">privacy policy</a>.</p>
+  </main>
+</body>
+</html>

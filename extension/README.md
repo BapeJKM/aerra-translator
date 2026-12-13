@@ -1,0 +1,38 @@
+# Aerra Translator for Chrome
+
+Manifest V3 extension that calls the translator's public API (`/api/v1`, see `/docs`) with the
+user's own OpenRouter key.
+
+- Select text on a page: a dot appears; hover or click it for a panel with the translation, IPA
+  when one side is English (the [ ] button hides it, remembered), read-aloud with pause and resume,
+  copy, and the dictionary for one word.
+- Context menu "Translate with Aerra" and `Alt+Shift+T` open the same panel.
+- `Alt+Shift+R` translates the focused field's text (or its selection) and replaces it, through the
+  editor's own `insertText` so `Ctrl+Z` undoes it.
+- The toolbar popup translates any typed text.
+- Options: key, target language, style, IPA on/off, model (server default Terra, Sol, Luna, or any OpenRouter
+  model id under "Other"), server.
+
+## Files
+
+- `manifest.json`: permissions `storage`, `contextMenus`, `activeTab`, `scripting`, `offscreen`;
+  host permission for `https://translate.aerra.io`; another server is asked for in the options.
+- `background.js`: the only place that calls the API (the key never enters a page), context menu,
+  shortcuts, speech through `offscreen.html` (page CSPs often block extension audio).
+- `content.js`: the dot, the panel (closed shadow DOM, `panel.css`) and field replace.
+- `lib/`: `api.js` (API client), `replace.js` (field snapshot and replace), `place.js` (dot and
+  panel position), `settings.js` (`chrome.storage.local`). Tests: `lib/*.test.ts` (run by the
+  translator's `npx vitest run`).
+- `options.html`, `popup.html`, `page.css`: settings and the toolbar popup.
+- `dev-panel.html`: a local page with a stubbed `chrome` API to look at the panel; not referenced
+  by the manifest.
+- Icons: `node scripts/make_icons.mjs` from the translator folder.
+
+## Install (unpacked)
+
+Open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pick this folder. Then paste the OpenRouter
+key in the options page that opens.
+
+## Package for Chrome
+
+From the [repository root](https://github.com/BapeJKM/aerra-translator), run `node scripts/pack_extension.mjs` with Windows tar or bsdtar installed. The ZIP in `store/` contains the runtime files with the manifest at the root. Extract it before using **Load unpacked**.
