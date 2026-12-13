@@ -17,7 +17,18 @@ user's own OpenRouter key.
 
 In **Options → Style**, choose **Normal** for a close translation, **Chat** for a conversational message or **Raw** for casual texting. Use Terra or Sol for Raw. Luna supports Normal and Chat.
 
-The separate **Auto**, **Informal** and **Formal** controls are available in the [web app](https://translate.aerra.io/) under **Translation style** with Normal or Chat. The extension has no separate formality switch.
+In **Options → Form of address**, choose **Auto** to keep the original form, **Formal** for *Sie* or **Informal** for *du* in German. This works with Normal and Chat. Raw always uses Informal and restores your previous choice when you switch back.
+
+## Personal glossary
+
+Open **Settings → Glossary** on the site or **Options → Glossary** in Chrome. Choose the output language, add one pair per line and click **Save**. For German, try the following entries.
+
+~~~text
+workspace = Arbeitsbereich
+Aerra = Aerra
+~~~
+
+Edit a line to change a translation or remove it to delete the entry. Each language can have up to 100 pairs, with 100 characters per side. The site and extension save separate lists in this browser. Matching ignores case. Only matching pairs for the selected language go to the server and model. The model may adapt the wording.
 
 ## Files
 
@@ -36,7 +47,7 @@ The separate **Auto**, **Informal** and **Formal** controls are available in the
 
 ## Install
 
-Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) and choose **Add to Chrome**. If the listing isn't available yet, [download the extension ZIP](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.0.0/aerra-translator-1.0.0.zip) and extract it.
+Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) and choose **Add to Chrome**. If the listing isn't available yet, [download the extension ZIP](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.1.0/aerra-translator-1.1.0.zip) and extract it.
 
 For a manual install, open `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select the extracted folder or this directory if you cloned the repository.
 

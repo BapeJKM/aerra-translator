@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Aerra Translator options</title>
   <link rel="stylesheet" href="page.css" />
@@ -33,6 +34,21 @@
         <option value="raw">Raw: casual, like a native texting a friend</option>
       </select>
 
+      <label for="formality">Form of address</label>
+      <select id="formality" aria-describedby="address-help">
+        <option value="auto">Auto</option>
+        <option value="formal">Formal</option>
+        <option value="informal">Informal</option>
+      </select>
+      <p class="note" id="address-help">Auto keeps the original form of address.</p>
+      <details class="glossary">
+        <summary>Glossary</summary>
+        <label for="glossary-language">Translate into</label>
+        <select id="glossary-language" class="settings-input"></select>
+        <label for="glossary-terms">Term = preferred translation</label>
+        <textarea id="glossary-terms" class="settings-input" spellcheck="false" rows="4" placeholder="Aerra = Aerra" aria-describedby="glossary-help"></textarea>
+        <p id="glossary-help" class="settings-note">One pair per line, up to 100 per language. Edit or remove a line and click Save. Only matching pairs go with your translation.</p>
+      </details>
       <label class="check"><input id="ipa" type="checkbox" /> Show pronunciation (IPA) when one side is English</label>
 
       <label for="server">Translator server</label>
@@ -41,7 +57,7 @@
 
       <div class="actions">
         <p id="status" class="status" role="status"></p>
-        <button type="submit">Save</button>
+        <button type="submit" disabled>Save</button>
       </div>
     </form>
 

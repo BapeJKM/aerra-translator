@@ -265,6 +265,14 @@
       </details>
       <p id="key-status" class="settings-status" role="status"></p>
       <p class="settings-usage"><span id="key-usage"></span> <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Set a spending limit</a></p>
+      <details class="glossary">
+        <summary>Glossary</summary>
+        <label for="glossary-language">Translate into</label>
+        <select id="glossary-language" class="settings-input"></select>
+        <label for="glossary-terms">Term = preferred translation</label>
+        <textarea id="glossary-terms" class="settings-input" spellcheck="false" rows="4" placeholder="Aerra = Aerra" aria-describedby="glossary-help"></textarea>
+        <p id="glossary-help" class="settings-note">One pair per line, up to 100 per language. Edit or remove a line and click Save. Only matching pairs go with your translation.</p>
+      </details>
       <div id="live-all-row" class="settings-live">
         <label class="switch">
           <input id="live-all" type="checkbox" />

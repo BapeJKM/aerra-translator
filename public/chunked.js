@@ -1,3 +1,4 @@
+import { withTerms } from "./glossary.js";
 import { postTranslate } from "./requests.js";
 import { chunkContext } from "./chunks.js";
 
@@ -9,7 +10,10 @@ export function createChunkTranslator(fetchFn, onChange, { concurrency = 4, cach
   const inflight = new Map(); // key -> AbortController
   let job = null; // { base, chunks, keys, error }
 
-  const keyOf = (base, text) => JSON.stringify({ ...base, text });
+  function forChunk({ glossary, ...base }, text) {
+    return withTerms({ ...base, text }, { [base.target]: glossary });
+  }
+  const keyOf = (base, text) => JSON.stringify(forChunk(base, text));
 
   function remember(key, value) {
     cache.delete(key);
@@ -55,7 +59,7 @@ export function createChunkTranslator(fetchFn, onChange, { concurrency = 4, cach
     const key = keys[i];
     const controller = new AbortController();
     inflight.set(key, controller);
-    const payload = { ...base, text: chunks[i].text };
+    const payload = forChunk(base, chunks[i].text);
     // The part before, with its translation when it is already known, keeps terms and style the same.
     const context = chunkContext(chunks, i, (j) => cache.get(keys[j])?.text);
     if (context) payload.context = context;

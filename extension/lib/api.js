@@ -1,6 +1,8 @@
 // Calls the translator's public API (/api/v1, docs at /docs) with the user's own OpenRouter key.
 // Runs in the extension's service worker, so the key never enters a web page.
 
+import { withTerms } from "./glossary.js";
+
 export const DEFAULT_SERVER = "https://translate.aerra.io";
 
 export class ApiError extends Error {
@@ -13,8 +15,8 @@ export class ApiError extends Error {
 
 /** getSettings resolves to { server, apiKey, target, style, model } from chrome.storage.local; model "" is the server's default (Terra). */
 export function createApi({ fetch, getSettings }) {
-  async function call(path, body, { audio = false } = {}) {
-    const s = await getSettings();
+  async function call(path, body, { audio = false, settings } = {}) {
+    const s = settings ?? await getSettings();
     if (!s.apiKey) throw new ApiError(401, "Add your OpenRouter key in the extension options.", "key_required");
     const base = (s.server || DEFAULT_SERVER).replace(/\/+$/, "");
     let res;
@@ -39,7 +41,10 @@ export function createApi({ fetch, getSettings }) {
     async translate(text, opts = {}) {
       const s = await getSettings();
       const model = opts.model ?? s.model;
-      return call("/translate", { text, target: opts.target ?? s.target, style: opts.style ?? s.style ?? "normal", ...(model ? { model } : {}) });
+      const style = opts.style ?? s.style ?? "normal";
+      const payload = { text, target: opts.target ?? s.target, style, ...(model ? { model } : {}) };
+      if (style !== "raw" && ["formal", "informal"].includes(s.formality)) payload.formality = s.formality;
+      return call("/translate", withTerms(payload, s.glossary), { settings: s });
     },
     /** { entry } for one word or a short phrase. */
     async dictionary(term, opts = {}) {

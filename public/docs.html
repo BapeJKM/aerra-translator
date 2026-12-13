@@ -63,7 +63,8 @@ Content-Type: application/json</code></pre>
       <tr><td><code>model</code></td><td>no</td><td>A model id from /config. Default: Terra.</td></tr>
       <tr><td><code>effort</code></td><td>no</td><td>One of the model's efforts. Default: its recommended one.</td></tr>
       <tr><td><code>style</code></td><td>no</td><td><code>"normal"</code> (default), <code>"chat"</code> or <code>"raw"</code>.</td></tr>
-      <tr><td><code>formality</code></td><td>no</td><td><code>"informal"</code> or <code>"formal"</code>. Absent keeps the source's form of address.</td></tr>
+      <tr><td><code>glossary</code></td><td>no</td><td>Send matching [term, preferred translation] pairs for this target, e.g. <code>[["workspace","Arbeitsbereich"]]</code>. Up to 100 pairs, 100 characters per side. These are preferences for the model.</td></tr>
+      <tr><td><code>formality</code></td><td>no</td><td><code>"informal"</code> or <code>"formal"</code>. Omit for Auto. Raw is always informal.</td></tr>
       <tr><td><code>stream</code></td><td>no</td><td><code>true</code> streams NDJSON events as the site does.</td></tr>
     </table>
     <pre><code>curl https://translate.aerra.io/api/v1/translate \
@@ -105,12 +106,18 @@ Content-Type: application/json</code></pre>
       <tr><td>502</td><td>The model failed or the OpenRouter balance is empty; the message says which.</td></tr>
     </table>
 
+    <h2 id="glossary">Personal glossary</h2>
+    <p>Open <b>Settings → Glossary</b> on the site or <b>Options → Glossary</b> in Chrome. Choose the output language, enter one pair per line and click <b>Save</b>. Edit a line to change a term or delete it to remove the preference.</p>
+    <pre><code>workspace = Arbeitsbereich
+Aerra = Aerra</code></pre>
+    <p>The site and extension save separate lists on this device. Only pairs matching the text and target language travel with a translation. Matching ignores case. Check the result, as models can vary the wording.</p>
     <h2 id="extension">Browser extension</h2>
     <p>Aerra Translator for Chrome works on every site with your own OpenRouter key:</p>
     <ul>
       <li>Select text: a blue dot appears next to it. Point at it or click it for the translation, its pronunciation when one side is English, read-aloud with pause, copy, and the dictionary for one word.</li>
       <li>Right-click a selection and choose <b>Translate with Aerra</b>, or press <code>Alt+Shift+T</code>.</li>
       <li>Type in any field (a chat, an email), press <code>Alt+Shift+R</code>: the field's text, or its selected part, becomes its translation. <code>Ctrl+Z</code> brings the original back in most editors.</li>
+      <li>In Options, choose Auto, Formal or Informal with Normal or Chat. Raw is always informal. Add preferred translations in <a href="#glossary">Glossary</a>.</li>
       <li>The toolbar button opens a small translator for any text.</li>
     </ul>
     <h3>Install</h3>

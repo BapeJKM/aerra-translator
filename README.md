@@ -5,6 +5,7 @@
   <a href="https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla"><b>Chrome Web Store</b></a> &nbsp;·&nbsp;
   <a href="#chrome-extension">Install from ZIP</a> &nbsp;·&nbsp;
   <a href="https://translate.aerra.io/docs">API docs</a> &nbsp;·&nbsp;
+  <a href="#personal-glossary">Glossary</a> &nbsp;·&nbsp;
   <a href="#style-and-formality">Style &amp; formality</a> &nbsp;·&nbsp;
   <a href="#run-locally">Run locally</a> &nbsp;·&nbsp;
   <a href="https://translate.aerra.io/privacy">Privacy</a> &nbsp;·&nbsp;
@@ -35,14 +36,27 @@ In the [web app](https://translate.aerra.io/), open **Translation style** below 
 
 The same choice applies to *tu* and *vous* in French or *ты* and *вы* in Russian. Switching back from Raw restores your previous choice. Among the built-in models, **Terra** and **Sol** support Raw. **Luna** supports Normal and Chat.
 
-The Chrome extension has a **Style** menu. For a separate **Formal** or **Informal** setting, use the web app or the [API](#api).
+In extension version 1.1.0 or later, open **Options → Form of address** to choose Auto, Formal or Informal. The same choice applies to selections, the popup and drafts you replace in place.
+
+## Personal glossary
+
+Open **Settings → Glossary** on the site or **Options → Glossary** in Chrome. Choose the output language, add one pair per line and click **Save**. For German, try the following entries.
+
+~~~text
+workspace = Arbeitsbereich
+Aerra = Aerra
+~~~
+
+Edit a line to change a translation or remove it to delete the entry. Each language can have up to 100 pairs, with 100 characters per side. The site and extension save separate lists in this browser. Matching ignores case. Only matching pairs for the selected language go to the server and model. The model may adapt the wording.
+
+[![Chrome glossary and formal address options](store/screenshot-4-glossary.png)](store/screenshot-4-glossary.png)
 
 ## Chrome extension
 
 | Installation | Steps |
 | :--- | :--- |
 | [**Chrome Web Store**](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) | Choose **Add to Chrome** and confirm. If the listing isn't available yet, use the ZIP below. |
-| [**Download ZIP · 1.0.0**](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.0.0/aerra-translator-1.0.0.zip) | Extract the ZIP to a folder you'll keep. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. |
+| [**Download ZIP · 1.1.0**](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.1.0/aerra-translator-1.1.0.zip) | Extract the ZIP to a folder you'll keep. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. |
 
 Open **Options**, paste your OpenRouter key, choose a target language and click **Save**. If you cloned this repository, you can load the [extension/](extension/) folder directly.
 
@@ -98,7 +112,7 @@ curl https://translate.aerra.io/api/v1/translate \
   -d '{"text":"Can you call me tomorrow?","target":"German","style":"chat","formality":"formal"}'
 ```
 
-Use `"formality":"informal"` for the familiar form or omit `formality` for Auto. The `raw` style ignores this field.
+Send matching pairs as `"glossary":[["workspace","Arbeitsbereich"]]` in the translation request. Use `"formality":"informal"` for the familiar form or omit `formality` for Auto. The `raw` style ignores this field.
 
 The [API reference](https://translate.aerra.io/docs) covers streaming, dictionary lookups, English pronunciation and audio.
 

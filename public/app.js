@@ -20,6 +20,7 @@ import { createKeyStore, idbVault, KEY_REQUIRED_TEXT, setupOwnKey } from "./own-
 import { createConversation } from "./conversation.js";
 import { postTranslate } from "./requests.js";
 import { createIpa, ipaAvailable, ipaRequestFor } from "./ipa.js";
+import { glossaryEditor, withTerms } from "./glossary.js";
 import { shownFormality, withFormality } from "./formality.js";
 
 // Russian names, so the language search also finds "немецкий" or "англ".
@@ -88,7 +89,41 @@ let config;
 let settings;
 
 // Every API call goes through ownKey.fetch: it adds the user's own OpenRouter key when one is saved.
+const glossaryKey = "translator.glossary.v1";
+const editor = glossaryEditor($("glossary-language"), $("glossary-terms"));
+let glossary = {};
+try {
+  const data = JSON.parse(localStorage.getItem(glossaryKey) || "{}");
+  glossary = Object.fromEntries(Object.entries(data).filter(([, pairs]) =>
+    Array.isArray(pairs) && pairs.length <= 100 && pairs.every(pair =>
+      Array.isArray(pair) && pair.length === 2 && pair.every(s => typeof s === "string" && s.trim() && s.length <= 100))));
+} catch { /* No usable local glossary. */ }
+
+function openGlossary() {
+  if (config && settings) editor.load(glossary, config.languages, settings.target);
+}
+
+function saveGlossary(unchangedKey) {
+  if (!config || !settings) return true;
+  const data = editor.read();
+  if (!data) return false;
+  if (JSON.stringify(data) === JSON.stringify(glossary)) return true;
+  try {
+    localStorage.setItem(glossaryKey, JSON.stringify(data));
+  } catch {
+    $("glossary-terms").closest("details").open = true;
+    $("glossary-terms").setCustomValidity("Could not save the glossary. Check browser storage.");
+    $("glossary-terms").reportValidity();
+    return false;
+  }
+  const old = JSON.stringify(buildPayload(el.input.value));
+  glossary = data;
+  if (unchangedKey && ownKey.hasKey() && el.input.value.trim() && old !== JSON.stringify(buildPayload(el.input.value)) && liveOn()) translateNow();
+  return true;
+}
+
 const ownKey = setupOwnKey({
+  onOpen: openGlossary, onSave: saveGlossary,
   store: createKeyStore({ storage: localStorage, vault: idbVault(indexedDB), subtle: crypto.subtle }),
   storage: localStorage, fetchFn: (...args) => fetch(...args), button: $("settings-btn"), dialog: $("settings"),
   form: $("key-form"), input: $("own-key"), status: $("key-status"), usage: $("key-usage"), remove: $("key-remove"),
@@ -842,14 +877,14 @@ function buildPayload(text) {
   const style = currentStyle();
   if (style !== "normal") payload.style = style;
   // Form of address (ты/вы) rides on Normal and Chat; Auto and Raw add nothing.
-  return withFormality(payload, style, settings.formality);
+  return withTerms(withFormality(payload, style, settings.formality), glossary);
 }
 
 function alternativesPayload() {
   if ((mobileLayout.matches && !usesMobileAlternatives()) || !outputCanEdit || !lastRunDone || !lastPayload) return null;
   const payload = buildPayload(el.input.value);
   // Both ways: a field only one side has (the chat style) also means a different request.
-  const same = (a, b) => Object.keys(a).every((key) => a[key] === b[key]);
+  const same = (a, b) => Object.keys(a).every((key) => key === "glossary" ? JSON.stringify(a[key]) === JSON.stringify(b[key]) : a[key] === b[key]);
   return same(payload, lastPayload) && same(lastPayload, payload) ? lastPayload : null;
 }
 
@@ -1811,7 +1846,7 @@ async function convoTranscribe(wav, language) {
 async function convoTranslate(text, from, to) {
   // The chosen model and effort; the spoken style stays normal (chat and raw are for typing).
   // spoken: numbers come back as words, so the speech engine reads them in the right language.
-  const payload = { text, source: from, target: to, ...requestModel(settings), spoken: true };
+  const payload = withTerms({ text, source: from, target: to, ...requestModel(settings), spoken: true }, glossary);
   let out = "";
   let error = null;
   await postTranslate(apiFetch, payload, undefined, (e) => {
@@ -1986,6 +2021,7 @@ async function init() {
     return;
   }
   settings = loadSettings(localStorage, config);
+  openGlossary();
   applyTheme();
   fillLanguages(el.source, true);
   fillLanguages(el.target, false);
