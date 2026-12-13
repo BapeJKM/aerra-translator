@@ -2,7 +2,8 @@
 
 <p align="center">
   <a href="https://translate.aerra.io/"><b>Open translator</b></a> &nbsp;·&nbsp;
-  <a href="#chrome-extension">Install for Chrome</a> &nbsp;·&nbsp;
+  <a href="https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla"><b>Chrome Web Store</b></a> &nbsp;·&nbsp;
+  <a href="#chrome-extension">Install from ZIP</a> &nbsp;·&nbsp;
   <a href="https://translate.aerra.io/docs">API docs</a> &nbsp;·&nbsp;
   <a href="#run-locally">Run locally</a> &nbsp;·&nbsp;
   <a href="https://translate.aerra.io/privacy">Privacy</a> &nbsp;·&nbsp;
@@ -17,10 +18,14 @@ Select a sentence to read it in your language. When you're ready to reply, type 
 
 ## Chrome extension
 
-1. Download the **extension ZIP** from [Releases](https://github.com/BapeJKM/aerra-translator/releases) and extract it to a folder you'll keep.
-2. Open `chrome://extensions`, turn on **Developer mode** and click **Load unpacked**.
-3. Choose the extracted folder containing `manifest.json`. If you cloned this repository, choose [extension/](extension/) instead.
-4. In the extension options, paste your key, pick a target language and click **Save**.
+| Installation | Steps |
+| :--- | :--- |
+| [**Chrome Web Store**](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) | Choose **Add to Chrome** and confirm. If the listing isn't available yet, use the ZIP below. |
+| [**Download ZIP · 1.0.0**](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.0.0/aerra-translator-1.0.0.zip) | Extract the ZIP to a folder you'll keep. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. |
+
+Open **Options**, paste your OpenRouter key, choose a target language and click **Save**. If you cloned this repository, you can load the [extension/](extension/) folder directly.
+
+### Keyboard shortcuts and controls
 
 | While reading or writing | What to do |
 | :--- | :--- |
@@ -74,6 +79,10 @@ Open the local address printed by Wrangler and add your key in the browser. The 
 ## Privacy
 
 The web app keeps history in your browser. The extension saves its settings and key separately. Your chosen server receives your key and the content you ask it to process, then forwards the request to OpenRouter. Only use a server you trust. See the [privacy policy](https://translate.aerra.io/privacy).
+
+## Support
+
+[Report a problem](https://github.com/BapeJKM/aerra-translator/issues) with your browser version and a short example that reproduces it. Remove API keys and private messages from screenshots before posting.
 
 ## License
 

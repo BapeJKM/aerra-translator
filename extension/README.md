@@ -28,10 +28,13 @@ user's own OpenRouter key.
   by the manifest.
 - Icons: `node scripts/make_icons.mjs` from the translator folder.
 
-## Install (unpacked)
+## Install
 
-Open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pick this folder. Then paste the OpenRouter
-key in the options page that opens.
+Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) and choose **Add to Chrome**. If the listing isn't available yet, [download the extension ZIP](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.0.0/aerra-translator-1.0.0.zip) and extract it.
+
+For a manual install, open `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select the extracted folder or this directory if you cloned the repository.
+
+Open **Options**, enter your OpenRouter key, choose a target language and click **Save**.
 
 ## Package for Chrome
 
