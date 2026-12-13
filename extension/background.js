@@ -58,7 +58,28 @@ const speech = createSpeechControl({
   notifyTab: (tabId, state) => chrome.tabs.sendMessage(tabId, { type: "audio-state", state }).catch(() => {}),
 });
 
+// Serialize bridge merges and extension edits in the service worker.
+let queue = Promise.resolve();
+function transact(message, sender) {
+  const sync = message.type === "terms-sync";
+  if (sync ? (sender.origin !== "https://translate.aerra.io" || sender.frameId !== 0 || sender.tab?.incognito)
+           : sender.url !== chrome.runtime.getURL("popup.html")) {
+    return Promise.reject(Error("Invalid glossary sender."));
+  }
+  const task = queue.then(async () => {
+    const terms = globalThis.aerraTerms;
+    const prev = await terms.readChrome();
+    const rows = sync ? terms.merge(prev, terms.clean(message.rows)) : terms.change(prev, message.change);
+    if (JSON.stringify(prev) !== JSON.stringify(rows)) await terms.writeChrome(rows);
+    return rows;
+  });
+  queue = task.catch(() => {});
+  return task;
+}
+
 const HANDLERS = {
+  "terms-sync": transact,
+  "terms-edit": transact,
   translate: (m) => api.translate(m.text, m.target ? { target: m.target } : {}),
   dictionary: (m) => api.dictionary(m.term),
   ipa: (m) => api.ipa(m.text, m.language),

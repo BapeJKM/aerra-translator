@@ -12,6 +12,7 @@
   <meta name="theme-color" content="#0d0e11" />
   <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/app.css" />
+  <link rel="stylesheet" href="/terms.css" />
 </head>
 <body>
   <header class="bar">
@@ -22,6 +23,7 @@
     <div class="controls">
       <select id="model" aria-label="Model" title="Model"></select>
       <div id="effort" class="segmented" role="radiogroup" aria-label="Reasoning effort"></div>
+      <button class="tm-open" id="open-glossary" type="button" aria-label="Glossary" title="Glossary" aria-haspopup="dialog" disabled>Glossary</button>
       <button id="theme" class="icon-btn" type="button" aria-label="Theme"></button>
       <button id="convo-btn" class="icon-btn" type="button" aria-label="Conversation" title="Conversation: two people, two languages, spoken translation">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" /><path d="M3 19.5a6 6 0 0 1 12 0" /><circle cx="17" cy="9" r="2.6" /><path d="M16.5 14.2a5 5 0 0 1 4.5 5" /></svg>
@@ -265,14 +267,6 @@
       </details>
       <p id="key-status" class="settings-status" role="status"></p>
       <p class="settings-usage"><span id="key-usage"></span> <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Set a spending limit</a></p>
-      <details class="glossary">
-        <summary>Glossary</summary>
-        <label for="glossary-language">Translate into</label>
-        <select id="glossary-language" class="settings-input"></select>
-        <label for="glossary-terms">Term = preferred translation</label>
-        <textarea id="glossary-terms" class="settings-input" spellcheck="false" rows="4" placeholder="Aerra = Aerra" aria-describedby="glossary-help"></textarea>
-        <p id="glossary-help" class="settings-note">One pair per line, up to 100 per language. Edit or remove a line and click Save. Only matching pairs go with your translation.</p>
-      </details>
       <div id="live-all-row" class="settings-live">
         <label class="switch">
           <input id="live-all" type="checkbox" />

@@ -20,7 +20,8 @@ import { createKeyStore, idbVault, KEY_REQUIRED_TEXT, setupOwnKey } from "./own-
 import { createConversation } from "./conversation.js";
 import { postTranslate } from "./requests.js";
 import { createIpa, ipaAvailable, ipaRequestFor } from "./ipa.js";
-import { glossaryEditor, withTerms } from "./glossary.js";
+import { termManager } from "./terms.js";
+import { withTerms } from "./glossary.js";
 import { shownFormality, withFormality } from "./formality.js";
 
 // Russian names, so the language search also finds "немецкий" or "англ".
@@ -88,42 +89,35 @@ const el = {
 let config;
 let settings;
 
-// Every API call goes through ownKey.fetch: it adds the user's own OpenRouter key when one is saved.
-const glossaryKey = "translator.glossary.v1";
-const editor = glossaryEditor($("glossary-language"), $("glossary-terms"));
+const terms = globalThis.aerraTerms;
 let glossary = {};
-try {
-  const data = JSON.parse(localStorage.getItem(glossaryKey) || "{}");
-  glossary = Object.fromEntries(Object.entries(data).filter(([, pairs]) =>
-    Array.isArray(pairs) && pairs.length <= 100 && pairs.every(pair =>
-      Array.isArray(pair) && pair.length === 2 && pair.every(s => typeof s === "string" && s.trim() && s.length <= 100))));
-} catch { /* No usable local glossary. */ }
-
-function openGlossary() {
-  if (config && settings) editor.load(glossary, config.languages, settings.target);
+function bindTerms() {
+  const button = $("open-glossary");
+  const refresh = termManager({
+    button, languages: () => config.languages, target: () => settings.target,
+    selection: () => el.input.value.slice(el.input.selectionStart, el.input.selectionEnd),
+    save: change => terms.updateSite(rows => terms.change(rows, change)),
+  });
+  const update = () => {
+    try {
+      const rows = terms.readSite();
+      const previous = JSON.stringify(buildPayload(el.input.value));
+      glossary = terms.asPairs(rows);
+      refresh(rows);
+      if (el.input.value.trim() && ownKey.hasKey() && liveOn() && previous !== JSON.stringify(buildPayload(el.input.value))) translateNow();
+    } catch {
+      document.documentElement.dataset.glossarySync = "error";
+    }
+  };
+  window.addEventListener("aerra-terms-changed", update);
+  window.addEventListener("storage", event => { if (!event.key || event.key === terms.key) update(); });
+  update();
+  button.disabled = false;
+  if (location.hash === "#glossary") button.click();
 }
 
-function saveGlossary(unchangedKey) {
-  if (!config || !settings) return true;
-  const data = editor.read();
-  if (!data) return false;
-  if (JSON.stringify(data) === JSON.stringify(glossary)) return true;
-  try {
-    localStorage.setItem(glossaryKey, JSON.stringify(data));
-  } catch {
-    $("glossary-terms").closest("details").open = true;
-    $("glossary-terms").setCustomValidity("Could not save the glossary. Check browser storage.");
-    $("glossary-terms").reportValidity();
-    return false;
-  }
-  const old = JSON.stringify(buildPayload(el.input.value));
-  glossary = data;
-  if (unchangedKey && ownKey.hasKey() && el.input.value.trim() && old !== JSON.stringify(buildPayload(el.input.value)) && liveOn()) translateNow();
-  return true;
-}
-
+// Every API call goes through ownKey.fetch: it adds the user's own key.
 const ownKey = setupOwnKey({
-  onOpen: openGlossary, onSave: saveGlossary,
   store: createKeyStore({ storage: localStorage, vault: idbVault(indexedDB), subtle: crypto.subtle }),
   storage: localStorage, fetchFn: (...args) => fetch(...args), button: $("settings-btn"), dialog: $("settings"),
   form: $("key-form"), input: $("own-key"), status: $("key-status"), usage: $("key-usage"), remove: $("key-remove"),
@@ -1585,7 +1579,7 @@ function bind() {
   });
   // Ctrl+Enter (Cmd+Enter on a Mac) translates from anywhere on the page, not only from the input.
   document.addEventListener("keydown", (e) => {
-    if ($("translation-history").open) return;
+    if ($("translation-history").open || document.querySelector(".terms[open]")) return;
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.repeat) {
       e.preventDefault();
       translateNow();
@@ -2021,7 +2015,6 @@ async function init() {
     return;
   }
   settings = loadSettings(localStorage, config);
-  openGlossary();
   applyTheme();
   fillLanguages(el.source, true);
   fillLanguages(el.target, false);
@@ -2068,6 +2061,7 @@ async function init() {
   updateHistoryButtons();
   bind();
   bindConversation();
+  bindTerms();
   if (!mobileLayout.matches && matchMedia("(pointer: fine)").matches && document.activeElement === document.body) {
     el.input.focus({ preventScroll: true });
   }

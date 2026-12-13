@@ -1,4 +1,5 @@
 // The extension's settings in chrome.storage.local. The key stays in the extension, never in a page.
+import "./term-store.js";
 import { DEFAULT_SERVER } from "./api.js";
 
 /** model "": the server's default model (Terra); else a model id from /config or any OpenRouter id. */
@@ -10,7 +11,8 @@ export const STYLES = ["normal", "chat", "raw"];
 
 export async function getSettings() {
   const saved = await chrome.storage.local.get(Object.keys(DEFAULTS));
-  return { ...DEFAULTS, ...saved };
+  const terms = globalThis.aerraTerms;
+  return { ...DEFAULTS, ...saved, glossary: terms.asPairs(await terms.readChrome()) };
 }
 
 export function saveSettings(values) {

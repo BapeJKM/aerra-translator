@@ -40,23 +40,24 @@ In extension version 1.1.0 or later, open **Options → Form of address** to cho
 
 ## Personal glossary
 
-Open **Settings → Glossary** on the site or **Options → Glossary** in Chrome. Choose the output language, add one pair per line and click **Save**. For German, try the following entries.
+Open **Glossary** in the [web app](https://translate.aerra.io/#glossary) or the Chrome toolbar popup. On a phone, tap the book icon. Select text in the input first to fill in the source term.
 
-~~~text
-workspace = Arbeitsbereich
-Aerra = Aerra
-~~~
+1. Choose the output language, for example **German**.
+2. Enter **workspace** as the source term and **Arbeitsbereich** as the preferred translation. Click **Add**.
+3. Search either column to find a term. Use the pencil to edit it or the trash icon to delete it.
 
-Edit a line to change a translation or remove it to delete the entry. Each language can have up to 100 pairs, with 100 characters per side. The site and extension save separate lists in this browser. Matching ignores case. Only matching pairs for the selected language go to the server and model. The model may adapt the wording.
+**No account required.** With Aerra Translator for Chrome 1.2.0 or later, the two lists merge automatically when you open translate.aerra.io in the same regular Chrome profile. If the site is closed, changes appear next time you open it. This does not sync across devices or profiles. Without the extension, terms stay in the current browser.
 
-[![Chrome glossary and formal address options](store/screenshot-4-glossary.png)](store/screenshot-4-glossary.png)
+Identical entries merge. If older lists disagree, both translations appear so you can remove the unwanted one. For simultaneous edits to the same entry, the latest edit wins and deletion takes precedence. You can add up to 100 entries per language, with 100 characters on each side. Matching ignores case. Only matching pairs go with translation requests. The model may adjust the wording.
+
+[![Shared glossary in the web app](store/screenshot-5-synced-glossary.png)](store/screenshot-5-synced-glossary.png)
 
 ## Chrome extension
 
 | Installation | Steps |
 | :--- | :--- |
 | [**Chrome Web Store**](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) | Choose **Add to Chrome** and confirm. If the listing isn't available yet, use the ZIP below. |
-| [**Download ZIP · 1.1.0**](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.1.0/aerra-translator-1.1.0.zip) | Extract the ZIP to a folder you'll keep. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. |
+| [**Download ZIP · 1.2.0**](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.2.0/aerra-translator-1.2.0.zip) | Extract the ZIP to a folder you'll keep. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. |
 
 Open **Options**, paste your OpenRouter key, choose a target language and click **Save**. If you cloned this repository, you can load the [extension/](extension/) folder directly.
 

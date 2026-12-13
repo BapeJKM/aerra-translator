@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Aerra Translator",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Translate selections and drafts with your own OpenRouter key, personal glossary and choice of formal or informal address.",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "action": {
@@ -16,6 +16,7 @@
   "host_permissions": ["https://translate.aerra.io/*"],
   "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
   "content_scripts": [
+    { "matches": ["https://translate.aerra.io/*"], "js": ["lib/term-store.js", "term-sync.js"], "run_at": "document_idle" },
     { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
   ],
   "web_accessible_resources": [

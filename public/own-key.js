@@ -138,7 +138,7 @@ export function limitLinkText(info) {
  * every API call. onKeyRequired runs once after load when no key is saved, and whenever the server
  * answers 401 key_required, so the page can ask for a key.
  */
-export function setupOwnKey({ store, storage, fetchFn, button, dialog, form, input, status, usage, remove, cancel, liveAll, onChange, onOpen = () => {}, onSave = () => true, onKeyRequired = () => {} }) {
+export function setupOwnKey({ store, storage, fetchFn, button, dialog, form, input, status, usage, remove, cancel, liveAll, onChange, onKeyRequired = () => {} }) {
   let key = "";
   let liveAllOn = false;
   try {
@@ -202,7 +202,6 @@ export function setupOwnKey({ store, storage, fetchFn, button, dialog, form, inp
     await ready;
     input.value = key;
     say(key ? "Your key is in use." : "");
-    onOpen();
     dialog.showModal();
     input.focus();
     showUsage(key);
@@ -218,16 +217,12 @@ export function setupOwnKey({ store, storage, fetchFn, button, dialog, form, inp
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const next = input.value.trim();
-    if (next === key) {
-      if (onSave(true)) dialog.close();
-      return;
-    }
-    if (!next) { if (onSave()) remove.click(); return; }
+    if (next === key) return dialog.close();
+    if (!next) return remove.click();
     say("Checking the key…");
     setUsage(null);
     const { info, error } = await check(next);
     if (error) return say(error, true);
-    if (!onSave()) return;
     key = next;
     const stored = await store.save(key);
     render();

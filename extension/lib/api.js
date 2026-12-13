@@ -56,10 +56,10 @@ export function createApi({ fetch, getSettings }) {
     /** An audio Blob. */
     speak: (text, language) => call("/speak", { text, language }, { audio: true }),
     /** Languages and models, no key needed. */
-    async config() {
+    async config(signal) {
       const s = await getSettings();
       const base = (s.server || DEFAULT_SERVER).replace(/\/+$/, "");
-      const res = await fetch(`${base}/api/v1/config`);
+      const res = await fetch(`${base}/api/v1/config`, { signal });
       if (!res.ok) throw new ApiError(res.status, "Could not reach the translator server.");
       return res.json();
     },

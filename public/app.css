@@ -1149,11 +1149,3 @@ body.convo-open { overflow: hidden; }
     font-weight: 600;
   }
 }
-
-.glossary { min-width: 0; }
-.glossary summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 11px 0; }
-.glossary summary::marker { color: var(--accent); }
-.glossary label { display: block; font-size: 14px; margin: 0 0 6px; }
-.glossary select { margin-bottom: 10px; }
-.glossary textarea { height: auto; min-height: 96px; padding: 9px 10px; resize: vertical; line-height: 1.45; }
-.glossary .settings-note { margin: 4px 0 10px; font-size: 13px; color: var(--muted); line-height: 1.45; }

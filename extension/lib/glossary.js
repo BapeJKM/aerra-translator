@@ -44,48 +44,7 @@ export function matchingTerms(text, pairs = []) {
 }
 
 export function withTerms(payload, glossary) {
-  const pairs = matchingTerms(payload.text, glossary?.[payload.target]);
+  // Imported lists can exceed the API limit. Keep the longest matches first.
+  const pairs = matchingTerms(payload.text, glossary?.[payload.target]).slice(0, 100);
   return pairs.length ? { ...payload, glossary: pairs } : payload;
-}
-
-export function glossaryEditor(select, field) {
-  let draft = {};
-  let language;
-  const show = () => {
-    language = select.value;
-    field.value = draft[language] ?? "";
-    field.setCustomValidity("");
-  };
-  field.addEventListener("invalid", () => { field.closest("details").open = true; });
-  select.addEventListener("change", show);
-  field.addEventListener("input", () => {
-    draft[language] = field.value;
-    field.setCustomValidity("");
-  });
-  return {
-    load(data, languages, target) {
-      draft = Object.fromEntries(Object.entries(data).map(([name, pairs]) =>
-        [name, pairs.map(([a, b]) => a + " = " + b).join("\n")]));
-      select.replaceChildren(...[...new Set([...languages, ...Object.keys(data)])].map((name) => new Option(name, name)));
-      if (languages.includes(target)) select.value = target;
-      show();
-    },
-    read() {
-      const result = {};
-      for (const [name, value] of Object.entries(draft)) {
-        if (!value.trim()) continue;
-        try {
-          result[name] = parseTerms(value);
-        } catch (error) {
-          select.value = name;
-          show();
-          field.closest("details").open = true;
-          field.setCustomValidity(error.message);
-          field.reportValidity();
-          return null;
-        }
-      }
-      return result;
-    },
-  };
 }

@@ -8,9 +8,6 @@ const say = (id, text, tone = "") => {
   $(id).classList.toggle("bad", tone === "bad" || tone === true);
   $(id).classList.toggle("good", tone === "good");
 };
-import { glossaryEditor } from "./lib/glossary.js";
-
-const editor = glossaryEditor($("glossary-language"), $("glossary-terms"));
 let address = "auto";
 function showAddress() {
   const raw = $("style").value === "raw";
@@ -82,11 +79,6 @@ async function init() {
   address = s.formality;
   showAddress();
   await fillLanguages(s);
-  editor.load(s.glossary, Array.from($("target").options, option => option.value), s.target);
-  $("target").addEventListener("change", () => {
-    $("glossary-language").value = $("target").value;
-    $("glossary-language").dispatchEvent(new Event("change"));
-  });
   document.querySelector("button[type=submit]").disabled = false;
 }
 
@@ -106,9 +98,7 @@ $("check").addEventListener("click", async () => {
 
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const glossary = editor.read();
-  if (!glossary) return;
-  const values = { ...form(), formality: address, glossary };
+  const values = { ...form(), formality: address };
   if (values.apiKey && !/^sk-or-[A-Za-z0-9_-]{16,200}$/.test(values.apiKey)) return say("status", "That is not an OpenRouter key.", true);
   if ($("model").value === OTHER && !MODEL_ID.test(values.model)) return say("status", "Enter an OpenRouter model id like author/model.", true);
   try {
