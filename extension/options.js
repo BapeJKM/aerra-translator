@@ -1,6 +1,8 @@
 import { createApi, DEFAULT_SERVER } from "./lib/api.js";
 import { DEFAULTS, MODEL_ID, getSettings, saveSettings } from "./lib/settings.js";
 
+import { createPicker } from "./lib/picker.js";
+
 const $ = (id) => document.getElementById(id);
 /** tone: "bad" in red, "good" in green, none in grey. */
 const say = (id, text, tone = "") => {
@@ -74,8 +76,18 @@ async function allowServer(server) {
   }
 }
 
+for (const id of ["source","target","model","style","formality"]) {
+  createPicker($(id), { className: "picker-field", placement: "viewport",
+    search: id === "source" || id === "target", searchLabel: "Search languages" });
+}
+
+let initial;
+const submit = document.querySelector("button[type=submit]");
+function busy(value) {
+  $("check").disabled = submit.disabled = $("key").disabled = $("server").disabled = value;
+}
 async function init() {
-  const s = await getSettings();
+  const s = initial = await getSettings();
   $("key").value = s.apiKey;
   $("style").value = s.style;
   $("ipa").checked = s.ipa !== false;
@@ -83,40 +95,66 @@ async function init() {
   address = s.formality;
   showAddress();
   await fillLanguages(s);
-  document.querySelector("button[type=submit]").disabled = false;
+  busy(false);
 }
 
-$("check").addEventListener("click", async () => {
-  const settings = { ...DEFAULTS, ...form() };
-  if (!settings.apiKey) return say("key-status", "Paste your key first.", true);
-  if (!(await allowServer(settings.server))) return say("key-status", "The extension may not call that server.", true);
-  say("key-status", "Checking…");
-  try {
-    // Checks the key and the chosen model in one small request.
-    await createApi({ fetch: (...a) => fetch(...a), getSettings: async () => settings }).translate("ok", { source: "auto", target: "German" });
-    say("key-status", "Key works.", "good");
-  } catch (e) {
-    say("key-status", e.message, true);
-  }
-});
-
-$("form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+async function persist(check) {
+  if (submit.disabled) return;
   const values = { ...form(), formality: address };
-  if (values.apiKey && !/^sk-or-[A-Za-z0-9_-]{16,200}$/.test(values.apiKey)) return say("status", "That is not an OpenRouter key.", true);
-  if ($("model").value === OTHER && !MODEL_ID.test(values.model)) return say("status", "Enter an OpenRouter model id like author/model.", true);
+  const id = check ? "key-status" : "status";
+  const fail = message => say(id, message, "bad");
+  say("status", "");
+  say("key-status", "");
+  if (check && !values.apiKey) return fail("Paste your key first.");
+  if (values.apiKey && !/^sk-or-[A-Za-z0-9_-]{16,200}$/.test(values.apiKey)) return fail("That is not an OpenRouter key.");
+  if ($("model").value === OTHER && !MODEL_ID.test(values.model)) return fail("Enter an OpenRouter model id like author/model.");
+  if (!URL.canParse(values.server)) return fail("The server address is not a URL.");
+  busy(true);
   try {
-    new URL(values.server);
+    if (!(await allowServer(values.server))) return fail("The extension may not call that server.");
+    if (check) {
+      say(id, "Checking…");
+      const api = createApi({
+        fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) }),
+        getSettings: async () => ({ ...DEFAULTS, ...values }),
+      });
+      try {
+        await api.translate("ok", { source: "auto", target: "German" });
+      } catch (e) {
+        return fail(e.message);
+      }
+    }
+    // Never submit an old copy of the key when only another preference changed.
+    const patch = Object.fromEntries(Object.entries(values).filter(([k, v]) => initial[k] !== v));
+    await navigator.locks.request("aerra-options", async () => {
+      const current = await chrome.storage.local.get({ apiKey: "", server: DEFAULT_SERVER });
+      if (current.apiKey !== initial.apiKey || current.server !== initial.server) {
+        return fail("Key or server changed in another tab. Reload Options before saving.");
+      }
+      if ("server" in patch || "apiKey" in patch) {
+        patch.server = values.server;
+        patch.apiKey = values.apiKey;
+      }
+      await saveSettings(patch);
+      const saved = await chrome.storage.local.get({ apiKey: "", server: DEFAULT_SERVER });
+      if (saved.apiKey !== values.apiKey || saved.server !== values.server) return fail("Could not confirm the saved key. Reload Options.");
+      initial = values;
+      say(id, check ? "Key verified and settings saved." : "Saved.", "good");
+    });
   } catch {
-    return say("status", "The server address is not a URL.", true);
+    fail("Could not save your settings. Check available storage.");
+  } finally {
+    busy(false);
   }
-  if (!(await allowServer(values.server))) return say("status", "The extension may not call that server.", true);
-  try {
-    await saveSettings(values);
-  } catch {
-    return say("status", "Could not save your settings. Check available storage.", true);
-  }
-  say("status", "Saved.", "good");
+}
+$("check").addEventListener("click", () => persist(true));
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  persist(false);
+});
+$("form").addEventListener("input", () => {
+  say("status", "");
+  say("key-status", "");
 });
 
 $("model").addEventListener("change", () => {
@@ -126,4 +164,4 @@ $("model").addEventListener("change", () => {
 
 $("shortcuts").addEventListener("click", () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" }));
 
-init();
+init().catch(() => say("status", "Could not load settings. Reload Options.", "bad"));

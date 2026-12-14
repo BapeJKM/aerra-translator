@@ -1,4 +1,5 @@
 import "./term-store.js";
+import { createPicker } from "./picker.js";
 
 const paths = {
   book: "M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14",
@@ -19,9 +20,9 @@ export function termManager({button, languages, target, from, save, selection, e
     <header><h2 id="terms-title">${icon("book")}Glossary</h2>
       <button type="button" aria-label="Close glossary" class="tm-close">${icon("close")}</button></header>
     <div class="tm-tools">
-      <label>From<select class="tm-from" aria-label="Glossary source language"></select></label>
+      <div class="tm-field">From<select class="tm-from" aria-label="Glossary source language"></select></div>
       <button type="button" class="tm-swap" title="Swap languages" aria-label="Swap glossary languages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
-      <label>To<select class="tm-to" aria-label="Glossary target language"></select></label>
+      <div class="tm-field">To<select class="tm-to" aria-label="Glossary target language"></select></div>
       <div class="tm-search">${icon("search")}<input type="search" placeholder="Search terms" aria-label="Search terms"></div>
     </div>
     <p class="tm-hint"></p>
@@ -41,6 +42,9 @@ export function termManager({button, languages, target, from, save, selection, e
   const q = s => dialog.querySelector(s);
   const origin = q(".tm-from"), language = q(".tm-to"), swap = q(".tm-swap"), form = q("form"), source = q("[name=term]"), preferred = q("[name=preferred]");
   const search = q("[type=search]"), cancel = q(".tm-cancel"), submit = q(".tm-save"), list = q(".tm-list");
+  const [fromPicker, toPicker] = [origin, language].map(select => createPicker(select, {
+    className: "picker-field", search: true, searchLabel: "Search languages", placement: "viewport",
+  }));
   let rows = [], editing = null, deleting = null, busy = false;
   function error(message = "") {
     q("[role=alert]").textContent = message;
@@ -87,6 +91,8 @@ export function termManager({button, languages, target, from, save, selection, e
       const title = option.value === "*" ? "Any language" : option.value;
       option.textContent = count && !option.selected ? title + " (" + count + ")" : title;
     }
+    fromPicker.sync();
+    toPicker.sync();
     const query = fold(search.value.trim());
     const results = items.filter(r => fold(r.term).includes(query) || fold(r.preferred).includes(query))
       .sort((a,b) => a.term.localeCompare(b.term));

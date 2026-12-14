@@ -8,7 +8,10 @@ import { createSpeechControl } from "./lib/speech.js";
 const api = createApi({ fetch: (...a) => fetch(...a), getSettings });
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
-  chrome.contextMenus.create({ id: "translate-selection", title: "Translate with Aerra", contexts: ["selection"] });
+  // removeAll first: an update keeps the old items, and creating an existing id fails.
+  await chrome.contextMenus.removeAll();
+  chrome.contextMenus.create({ id: "translate-selection", title: "Show translation (Aerra)", contexts: ["selection"] });
+  chrome.contextMenus.create({ id: "replace-in-field", title: "Translate and replace (Aerra)", contexts: ["editable"] });
   if (reason === "install" && !(await getSettings()).apiKey) chrome.runtime.openOptionsPage();
 });
 
@@ -23,7 +26,9 @@ async function toTab(tabId, message) {
 }
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId === "translate-selection" && tab?.id != null) toTab(tab.id, { type: "show-panel", text: info.selectionText });
+  if (tab?.id == null) return;
+  if (info.menuItemId === "translate-selection") toTab(tab.id, { type: "show-panel", text: info.selectionText });
+  if (info.menuItemId === "replace-in-field") toTab(tab.id, { type: "replace-field" });
 });
 
 chrome.commands.onCommand.addListener(async (command, tab) => {
@@ -42,8 +47,8 @@ function toBase64(buffer) {
 }
 
 const speech = createSpeechControl({
-  fetchAudio: async (text, language) => {
-    const blob = await api.speak(text, language);
+  fetchAudio: async (text, language, voice) => {
+    const blob = await api.speak(text, language, voice);
     return `data:${blob.type || "audio/mpeg"};base64,${toBase64(await blob.arrayBuffer())}`;
   },
   offscreen: {
@@ -83,10 +88,11 @@ const HANDLERS = {
   translate: (m) => api.translate(m.text, m.target ? { target: m.target } : {}),
   dictionary: (m) => api.dictionary(m.term),
   ipa: (m) => api.ipa(m.text, m.language),
-  speak: (m, sender) => speech.speak(m.text, m.language, sender.tab?.id ?? null),
+  speak: (m, sender) => speech.speak(m.text, m.language, sender.tab?.id ?? null, { voice: m.voice, rate: m.rate }),
   audio: (m, sender) => {
     if (m.action === "pause") return speech.pause();
     if (m.action === "resume") return speech.resume(sender.tab?.id ?? null);
+    if (m.action === "rate") return speech.setRate(m.rate);
     return speech.stop();
   },
   "open-options": () => chrome.runtime.openOptionsPage(),

@@ -27,7 +27,7 @@ describe("extension speech", () => {
   it("plays fetched audio in the offscreen page for the tab", async () => {
     const { control, sent, store } = setup();
     await control.speak("Hello", "English (US)", 7);
-    expect(sent).toEqual([{ target: "offscreen", action: "play", data: "data:audio/mpeg;base64,AAAA", at: 0 }]);
+    expect(sent).toEqual([{ target: "offscreen", action: "play", data: "data:audio/mpeg;base64,AAAA", at: 0, rate: 1 }]);
     expect(store.value.tab).toBe(7);
   });
 
@@ -47,7 +47,7 @@ describe("extension speech", () => {
     closeDoc(); // Chrome closes an idle audio page after a while
     expect(await control.resume()).toBe(true);
     expect(deps.offscreen.create).toHaveBeenCalledTimes(2);
-    expect(sent.at(-1)).toEqual({ target: "offscreen", action: "play", data: "data:audio/mpeg;base64,AAAA", at: 4.5 });
+    expect(sent.at(-1)).toEqual({ target: "offscreen", action: "play", data: "data:audio/mpeg;base64,AAAA", at: 4.5, rate: 1 });
   });
 
   it("a restarted service worker still tells the right tab that playback ended", async () => {

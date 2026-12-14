@@ -600,6 +600,20 @@ function setSpeakState(button, state) {
   button.dataset.state = state;
   button.innerHTML = icon;
   button.title = title;
+  // Pause keeps the place; this separate Stop resets the reading to the start.
+  let stop = button.nextElementSibling;
+  if (!stop?.classList.contains("speak-stop")) {
+    stop = document.createElement("button");
+    stop.type = "button";
+    stop.className = button.className + " speak-stop";
+    stop.classList.remove("speak-btn");
+    stop.innerHTML = STOP_ICON;
+    stop.title = "Stop";
+    stop.setAttribute("aria-label", "Stop reading");
+    stop.addEventListener("click", () => speaker.stop());
+    button.after(stop);
+  }
+  stop.hidden = state !== "playing" && state !== "paused";
 }
 
 const runner = createRunner(apiFetch, onEvent);

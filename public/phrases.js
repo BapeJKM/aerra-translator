@@ -5,7 +5,8 @@
 // syllable is not clipped. Speech may start the moment recording does.
 
 /**
- * Dictation waits longer than Conversation before it stops. Conversation keeps the 4 s default: there a long wait would stall the turn.
+ * Dictation waits longer than Conversation before it stops (2026-12-11: 4 s cut him off while
+ * thinking). Conversation keeps the 4 s default: there a long wait would stall the turn.
  */
 export const DICTATION_AUTO_STOP_MS = 8000;
 

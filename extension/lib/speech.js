@@ -12,18 +12,19 @@ export function createSpeechControl({ fetchAudio, offscreen, session, notifyTab 
     if (!(await offscreen.has())) await offscreen.create();
   };
 
-  /** Plays text for a tab; false when a stop or a newer speak came first. */
-  async function speak(text, language, tab) {
+  /** Plays text for a tab; false when a stop or a newer speak came first. opts: { voice, rate }. */
+  async function speak(text, language, tab, opts = {}) {
+    const rate = opts.rate || 1;
     const id = ++seq;
     const before = await session.get();
     if (before?.tab != null && before.tab !== tab) notifyTab(before.tab, "idle");
     if (await offscreen.has()) await send({ action: "stop" });
-    const data = await fetchAudio(text, language);
+    const data = await fetchAudio(text, language, opts.voice);
     if (id !== seq) return false;
     await ensure();
     if (id !== seq) return false;
-    await send({ action: "play", data, at: 0 });
-    await session.set({ tab, data, at: 0 });
+    await send({ action: "play", data, at: 0, rate });
+    await session.set({ tab, data, at: 0, rate });
     return true;
   }
 
@@ -46,8 +47,15 @@ export function createSpeechControl({ fetchAudio, offscreen, session, notifyTab 
       return true;
     }
     await ensure();
-    await send({ action: "play", data: state.data, at: state.at ?? 0 });
+    await send({ action: "play", data: state.data, at: state.at ?? 0, rate: state.rate ?? 1 });
     return true;
+  }
+
+  /** A new speed applies to what is playing now and to a later resume. */
+  async function setRate(rate) {
+    const state = await session.get();
+    if (state) await session.set({ ...state, rate });
+    if (await offscreen.has()) await send({ action: "rate", rate });
   }
 
   async function stop() {
@@ -63,5 +71,5 @@ export function createSpeechControl({ fetchAudio, offscreen, session, notifyTab 
     await session.set(null);
   }
 
-  return { speak, pause, resume, stop, ended };
+  return { speak, pause, resume, stop, ended, setRate };
 }

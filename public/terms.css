@@ -20,12 +20,19 @@
 .terms h2 svg { color:var(--accent); width:24px; height:24px; }
 .terms .tm-close { margin-right:-8px; }
 .tm-tools { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.1fr); gap:8px; align-items:end; margin:10px 0 0; }
-.tm-tools select { margin-top:5px; }
+.tm-field { min-width:0; font-size:13px; font-weight:550; }
+.tm-field .picker { margin-top:5px; font-weight:400; }
+.terms .tm-field .picker-btn { height:42px; border:1px solid var(--border); background:var(--surface-2); justify-content:space-between; }
+.terms .tm-field .picker-btn:hover, .terms .tm-field .open .picker-btn { background:var(--hover); }
+.terms .tm-field .picker-search { width:auto; padding-left:36px; font-size:16px; }
+@media (max-width:400px) {
+  .terms .tm-field .picker-btn { padding:0 6px; gap:3px; font-size:13px; }
+}
 .tm-tools .tm-swap { padding:0; width:36px; height:42px; color:var(--accent); }
 .tm-tools .tm-swap:disabled { opacity:.5; cursor:default; color:var(--muted); }
 .terms .tm-hint { color:var(--muted); font-size:12px; margin:7px 0 16px; }
 .terms[open] { overscroll-behavior:contain; }
-.terms :is(input, select) {
+.terms :where(input:not(.picker-search), select) {
   display:block; min-width:0; width:100%; height:42px; padding:0 11px;
   color:var(--text); background-color:var(--surface-2); border:1px solid var(--border);
   border-radius:9px; font:inherit; font-size:14px; font-weight:400;
@@ -34,13 +41,13 @@
 .terms :focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
 .tm-search { position:relative; }
 .tm-search svg { position:absolute; top:12px; left:12px; color:var(--muted); pointer-events:none; }
-.tm-search input { padding-left:39px; }
+.terms .tm-search input { padding-left:39px; }
 .terms form { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:12px; align-items:end; }
 .terms label { min-width:0; margin:0; font-size:13px; font-weight:550; }
 .terms label input { margin-top:6px; background:var(--surface); }
 .terms .tm-save { background:var(--accent); color:var(--surface); padding:0 16px; height:42px; }
 .terms .tm-save:hover { background:var(--accent); filter:brightness(.93); }
-.terms [hidden] { display:none; }
+.terms [hidden], .terms select[hidden] { display:none; }
 .terms [role=alert], .terms .tm-danger { color:var(--error); }
 .tm-meta { margin:22px 0 8px; color:var(--muted); font-size:12px; }
 .tm-meta strong { color:var(--text); font-size:13px; font-weight:600; }
@@ -80,7 +87,7 @@ body.popup:has(.terms[open]) { height:570px; width:360px; overflow:hidden; }
   .popup .tm-meta { margin:8px 0 5px; }
   .popup .terms footer { margin-top:7px; }
   .popup .terms :is(input, select) { height:36px; font-size:14px; }
-  .popup .terms select { padding-inline:8px; }
+  .popup .terms .tm-field .picker-btn { height:36px; }
   .popup .tm-search svg { top:9px; }
   .popup .tm-tools .tm-swap { height:36px; }
   .tm-actions { justify-content:flex-end; }

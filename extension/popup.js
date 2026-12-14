@@ -2,6 +2,8 @@ import { termManager } from "./lib/terms.js";
 import { createApi } from "./lib/api.js";
 import { getSettings, saveSettings } from "./lib/settings.js";
 
+import { createPicker } from "./lib/picker.js";
+
 const $ = (id) => document.getElementById(id);
 const api = createApi({ fetch: (...a) => fetch(...a), getSettings });
 
@@ -12,6 +14,11 @@ function invalidate() {
   $("out").textContent = "";
   $("copy").hidden = true;
 }
+for (const id of ["source","target"]) {
+  createPicker($(id), { className: "picker-field", placement: "viewport",
+    search: id === "source" || id === "target", searchLabel: "Search languages" });
+}
+
 async function init() {
   const s = await getSettings();
   try {

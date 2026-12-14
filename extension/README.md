@@ -13,10 +13,6 @@ user's own OpenRouter key.
 - Options: key, source and target languages, style, IPA on/off, model (server default Terra, Sol, Luna, or any OpenRouter
   model id under "Other"), server.
 
-## Style and formality
-
-In **Options → Style**, choose **Normal** for a close translation, **Chat** for a conversational message or **Raw** for casual texting. Use Terra or Sol for Raw. Luna supports Normal and Chat.
-
 In **Options → Form of address**, choose **Auto** to keep the original form, **Formal** for *Sie* or **Informal** for *du* in German. This works with Normal and Chat. Raw always uses Informal and restores your previous choice when you switch back.
 
 ## Personal glossary
@@ -50,14 +46,7 @@ Identical entries merge. If older lists disagree, both translations appear so yo
   by the manifest.
 - Icons: `node scripts/make_icons.mjs` from the translator folder.
 
-## Install
+## Install (unpacked)
 
-Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/dgiieelbalhcfbifkckjklghfdcianla) and choose **Add to Chrome**. If the listing isn't available yet, [download the extension ZIP](https://github.com/BapeJKM/aerra-translator/releases/download/extension-v1.3.0/aerra-translator-1.3.0.zip) and extract it.
-
-For a manual install, open `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select the extracted folder or this directory if you cloned the repository.
-
-Open **Options**, enter your OpenRouter key, choose a target language and click **Save**.
-
-## Package for Chrome
-
-From the [repository root](https://github.com/BapeJKM/aerra-translator), run `node scripts/pack_extension.mjs` with Windows tar or bsdtar installed. The ZIP in `store/` contains the runtime files with the manifest at the root. Extract it before using **Load unpacked**.
+Open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pick this folder. Then paste the OpenRouter
+key in the options page that opens.

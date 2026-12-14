@@ -1,6 +1,5 @@
 {
-  "name": "aerra-translator",
-  "license": "GPL-3.0-only",
+  "name": "translator",
   "private": true,
   "type": "module",
   "scripts": {

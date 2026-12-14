@@ -30,7 +30,7 @@ export async function openRouterStream(
 ): Promise<StreamResult> {
   // Keep Terra on the endpoint and request format used in the translation benchmarks.
   const terra = model === TERRA_MODEL_ID;
-  // Presets live in the original account and every call runs on the caller's key: send what the preset holds.
+  // Presets live in the maintainer's OpenRouter account and every call runs on the caller's key: send what the preset holds.
   const route = PRESET_ROUTES[model];
   const provider = terra ? { order: ["amazon-bedrock/us-east-1"], allow_fallbacks: true } : route?.provider;
   let res: Response;

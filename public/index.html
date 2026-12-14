@@ -6,11 +6,14 @@
   <meta name="color-scheme" content="light dark" />
   <title>Aerra Translator</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=5" />
+  <!-- Installable app (Chrome "Install app"). The manifest sits behind Cloudflare Access, and Chrome
+       fetches a manifest without cookies unless told otherwise, hence use-credentials. -->
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png?v=5" />
   <meta name="apple-mobile-web-app-title" content="Aerra Translator" />
   <meta name="theme-color" content="#0d0e11" />
   <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/picker.css" />
   <link rel="stylesheet" href="/app.css" />
   <link rel="stylesheet" href="/terms.css" />
 </head>
@@ -301,6 +304,8 @@
       </div>
       <p class="settings-note settings-links"><a href="/docs#extension" target="_blank" rel="noopener">Browser extension</a>: translate selected text on any site, and replace what you type in any field with its translation. <a href="https://github.com/BapeJKM/aerra-translator#chrome-extension" target="_blank" rel="noopener">Install from GitHub</a>.</p>
       <p class="settings-note settings-links"><a href="/docs" target="_blank" rel="noopener">API docs</a>: call the translator from your own scripts with this key.</p>
+      <p class="settings-note settings-links"><a href="https://voice.aerra.io" target="_blank" rel="noopener">Aerra Voice</a>: the desktop app. Translate in any app with a hotkey, and dictate with translation.</p>
+      <p class="settings-note settings-links">Made by Herman Maliarenko: <a href="https://github.com/BapeJKM" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/herman-maliarenko" target="_blank" rel="noopener">LinkedIn</a>.</p>
       <div class="settings-actions">
         <button id="key-remove" class="text-btn" type="button" hidden>Remove key</button>
         <button id="key-cancel" class="text-btn" type="button">Close</button>

@@ -57,7 +57,7 @@ export function createApi({ fetch, getSettings }) {
     /** { ipa } for English text; language is "English (US)" or "English (UK)". */
     ipa: (text, language) => call("/ipa", { text, variant: language }),
     /** An audio Blob. */
-    speak: (text, language) => call("/speak", { text, language }, { audio: true }),
+    speak: (text, language, voice) => call("/speak", { text, language, ...(voice ? { voice } : {}) }, { audio: true }),
     /** Languages and models, no key needed. */
     async config(signal) {
       const s = await getSettings();

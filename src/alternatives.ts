@@ -12,7 +12,7 @@ type AlternativeRequest = {
 };
 
 const LUNA = "@preset/gpt-luna";
-/** three felt too few. Five is a ceiling: weak or near-duplicate options are not padded in. */
+/** Three felt too few. Five is a ceiling: weak or near-duplicate options are not padded in. */
 const MAX_OPTIONS = 5;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });

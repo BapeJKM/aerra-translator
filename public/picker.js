@@ -52,7 +52,13 @@ export function createPicker(select, { search = false, searchLabel = "Search", c
   button.className = "picker-btn";
   button.setAttribute("aria-haspopup", "listbox");
   button.setAttribute("aria-expanded", "false");
-  button.setAttribute("aria-label", select.getAttribute("aria-label") ?? "");
+  const label = select.labels?.[0];
+  const name = select.getAttribute("aria-label") || label?.textContent.trim() || "";
+  if (label?.htmlFor) {
+    button.id = select.id + "-button";
+    label.htmlFor = button.id;
+  }
+  if (select.hasAttribute("aria-describedby")) button.setAttribute("aria-describedby", select.getAttribute("aria-describedby"));
   if (select.title) button.title = select.title;
   const labelEl = document.createElement("span");
   labelEl.className = "picker-label";
@@ -102,6 +108,8 @@ export function createPicker(select, { search = false, searchLabel = "Search", c
   function sync() {
     const current = select.options[select.selectedIndex];
     labelEl.textContent = current ? current.textContent : "";
+    button.disabled = select.disabled;
+    button.setAttribute("aria-label", [name, labelEl.textContent].filter(Boolean).join(", "));
   }
 
   function render() {
@@ -200,6 +208,16 @@ export function createPicker(select, { search = false, searchLabel = "Search", c
     const above = trigger.top - top - 14;
     const below = bottom - trigger.bottom - 14;
     panel.style.maxHeight = "";
+    if (placement === "viewport") {
+      const up = above > below && below < Math.min(panel.offsetHeight, 300);
+      const left = viewport?.offsetLeft ?? 0;
+      const right = left + (viewport?.width ?? window.innerWidth);
+      panel.style.width = Math.min(Math.max(trigger.width, 244), right - left - 20) + "px";
+      panel.style.left = Math.max(left + 10, Math.min(trigger.left, right - panel.offsetWidth - 10)) + "px";
+      panel.style.maxHeight = Math.max(0, Math.min(380, up ? above : below)) + "px";
+      panel.style.top = (up ? trigger.top - panel.offsetHeight - 6 : trigger.bottom + 6) + "px";
+      return;
+    }
     const preferredSpace = placement === "above" ? above : below;
     const openAbove = preferredSpace >= panel.offsetHeight ? placement === "above" : above >= below;
     panel.toggleAttribute("data-open-above", openAbove);
@@ -216,7 +234,7 @@ export function createPicker(select, { search = false, searchLabel = "Search", c
     button.setAttribute("aria-expanded", "true");
     if (placement) fitPanel();
     setActive(shown.findIndex((o) => o.value === select.value));
-    if (input) input.focus();
+    if (input) input.focus({ preventScroll: true });
     else button.focus({ preventScroll: Boolean(placement) });
   }
 
@@ -259,6 +277,7 @@ export function createPicker(select, { search = false, searchLabel = "Search", c
   input?.addEventListener("keydown", onKey);
   input?.addEventListener("input", () => {
     render();
+    if (placement) fitPanel();
     setActive(shown.length ? 0 : -1);
   });
   document.addEventListener("mousedown", (e) => {
@@ -269,6 +288,15 @@ export function createPicker(select, { search = false, searchLabel = "Search", c
     window.addEventListener("resize", fitPanel);
   }
 
+  if (placement === "viewport") {
+    panel.classList.add("picker-floating");
+    const dialog = select.closest("dialog");
+    dialog?.addEventListener("close", () => close());
+    dialog?.addEventListener("scroll", fitPanel, { passive: true });
+    window.visualViewport?.addEventListener("resize", fitPanel);
+    window.visualViewport?.addEventListener("scroll", fitPanel);
+    new MutationObserver(sync).observe(select, { attributes: true, attributeFilter: ["disabled"], childList: true });
+  }
   const api = { sync, open, close };
   sync();
   return api;

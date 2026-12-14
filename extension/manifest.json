@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Aerra Translator",
-  "version": "1.3.0",
+  "version": "1.3.4",
   "description": "Translate selections and drafts with a glossary for each language pair, automatic language detection and your own OpenRouter key.",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "action": {

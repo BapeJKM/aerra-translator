@@ -9,6 +9,7 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     audio = new Audio(message.data);
     audio.onended = () => chrome.runtime.sendMessage({ type: "audio-ended" });
     if (message.at) audio.currentTime = message.at;
+    audio.playbackRate = message.rate || 1;
     audio.play().then(() => reply(true), () => reply(false));
     return true;
   }
@@ -18,6 +19,7 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     return false;
   }
   if (message.action === "resume") audio?.play().catch(() => {});
+  if (message.action === "rate" && audio) audio.playbackRate = message.rate || 1;
   if (message.action === "stop") {
     audio?.pause();
     audio = null;

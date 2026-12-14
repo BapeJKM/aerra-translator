@@ -14,7 +14,7 @@ export interface ModelEntry {
   /** False: no Live translation with this model, only the Translate button or its key (cost). */
   live: boolean;
   /**
-   * False: no Raw chat style. A model that handles a style badly loses
+   * False: no Raw chat style. Rule (2026-12-10): a model that handles a style badly loses
    * it. Luna flipped a meaning in Raw ("не теряй меня" became "don't wait for me").
    */
   raw: boolean;
@@ -44,14 +44,14 @@ export const MODELS: ModelEntry[] = [
   { id: "@preset/gpt-luna", label: "Luna", tag: "Fast, cheap", efforts: ["none"], recommended: "none", livePauseMs: 800, live: true, raw: false },
 ];
 
-/** Not in the picker: answers only when the chosen model fails. */
+/** Not in the picker: answers only when the chosen model fails. The preset name is \"flast\". */
 export const FALLBACK_MODEL: ModelEntry = {
   id: "@preset/deepseek-flast-latest", label: "DeepSeek Flash", tag: "", efforts: ["none"], recommended: "none", livePauseMs: 600, live: true, raw: true,
 };
 
 /**
  * What each preset holds (read from OpenRouter 2026-12-10). A preset works only with a key
- * from the same account and every call runs on the caller's key, so requests send this model and provider routing.
+ * from his account and every call runs on the caller's key, so requests send this model and provider routing.
  * Change a preset in OpenRouter and this table together.
  */
 export const PRESET_ROUTES: Record<string, { model: string; provider: Record<string, unknown> }> = {
