@@ -7,5 +7,5 @@ import { MAX_TERM_CHARS, MAX_TERM_WORDS } from "./dictionary";
 export function appConfig() {
   const voices = VOICES.map(({ id, label }) => ({ id, label }));
   const dictionary = { maxChars: MAX_TERM_CHARS, maxWords: MAX_TERM_WORDS };
-  return { models: MODELS, defaultModel: DEFAULT_MODEL_ID, languages: LANGUAGES, pinned: PINNED_LANGUAGES, voices, dictionary };
+  return { models: MODELS, defaultModel: DEFAULT_MODEL_ID, languages: LANGUAGES, pinned: PINNED_LANGUAGES, voices, dictionary, alternatives: true };
 }

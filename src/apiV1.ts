@@ -10,6 +10,7 @@ import { parseRequest } from "./prompt";
 import { translate } from "./translate";
 import { lookup, parseDictionaryRequest } from "./dictionary";
 import { ipa } from "./ipa";
+import { alternatives } from "./alternatives";
 import { parseSpeakRequest, speak } from "./speak";
 import { appConfig } from "./config";
 import { OWN_KEY_PATTERN, callerKey, limiterKeyFor } from "./ownKey";
@@ -88,6 +89,11 @@ const ROUTES: Record<string, Route> = {
       }
       return json({ error: "Dictionary is unavailable right now" }, 502);
     },
+  },
+  "/api/v1/alternatives": {
+    limiter: "TRANSLATE_LIMITER",
+    limiterKey: "alternatives",
+    run: (body, req, env, deps) => alternatives(body, env, deps, req.signal),
   },
   "/api/v1/ipa": {
     limiter: "LIVE_LIMITER",

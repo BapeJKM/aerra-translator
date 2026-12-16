@@ -20,6 +20,20 @@ function expectCors(res: Response) {
 }
 
 describe("public API v1", () => {
+  it("uses the caller's key for contextual alternatives and rejects missing keys or invalid selections", async () => {
+    const body = { selection: "fast", before: "It is ", after: ".", original: "", target: "English (US)" };
+    const send = vi.fn(async () => sse('["fast","quick","quick","swift"]'));
+    expect((await run(call("/alternatives", body, {}), send)).status).toBe(401);
+    expect((await run(call("/alternatives", { ...body, selection: "" }), send)).status).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+    const res = await run(call("/alternatives", body), send);
+    expectCors(res);
+    expect(await res.json()).toEqual({ options: ["quick", "swift"] });
+    expect(send).toHaveBeenCalledExactlyOnceWith(expect.anything(), expect.objectContaining({
+      headers: expect.objectContaining({ Authorization: `Bearer ${TEST_KEY}` }),
+    }));
+  });
+
   it("answers a CORS preflight", async () => {
     const res = await run(call("/translate", undefined, {}, "OPTIONS"));
     expect(res.status).toBe(204);
@@ -99,7 +113,9 @@ describe("public API v1", () => {
   it("serves the config without a key", async () => {
     const res = await run(call("/config", undefined, {}));
     expect(res.status).toBe(200);
-    expect((await res.json()).languages).toContain("Russian");
+    const config = await res.json();
+    expect(config.languages).toContain("Russian");
+    expect(config.alternatives).toBe(true);
     expectCors(res);
   });
 
